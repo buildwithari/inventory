@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addDays, daysBetween, relativeDay, todayIn } from "./dates";
+import { addDays, daysBetween, relativeDay, todayIn, useByText } from "./dates";
 import { findItem, sameName } from "./names";
 import { formatNumber, formatQty, levelLabel } from "./quantity";
 import { defaultUseBy, guessLocation, guessMeasure, openedUseBy, shelfDays } from "./shelf-life";
@@ -19,6 +19,12 @@ describe("dates", () => {
   it("describes days", () => {
     expect(relativeDay("2026-12-31", "2026-12-30")).toBe("tomorrow");
     expect(relativeDay("2026-12-28", "2026-12-30")).toBe("2 days ago");
+  });
+  it("describes use-by dates", () => {
+    expect(useByText("2026-12-30", "2026-12-30")).toBe("Use today");
+    expect(useByText("2027-01-03", "2026-12-30")).toBe("Use within 4 days");
+    expect(useByText("2027-01-15", "2026-12-30")).toBe("Use by 15 Jan");
+    expect(useByText("2026-12-27", "2026-12-30")).toBe("Use-by was 3 days ago");
   });
 });
 
