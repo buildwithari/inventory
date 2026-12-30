@@ -26,7 +26,10 @@ export default async function FridgePage({ searchParams }: PageProps<"/fridge">)
       <main className="mx-auto w-full max-w-3xl flex-1 space-y-4 p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <LocationFilter current={current} counts={counts} />
-          <Link href="/fridge/new" className="btn">+ Add food</Link>
+          <div className="flex gap-2">
+            <Link href="/fridge/haul" className="btn">+ Add to inventory</Link>
+            <Link href="/fridge/new" className="btn btn-outline">One item</Link>
+          </div>
         </div>
 
         {items.length === 0 && <p className="paper p-6 text-center">Nothing here yet. Add your first food to get started.</p>}
