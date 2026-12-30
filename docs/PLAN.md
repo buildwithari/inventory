@@ -138,3 +138,10 @@ Private Supabase Storage bucket. Images are resized in the browser before upload
 - `settings.appliances` (migration 0007, default stove, pressure cooker, mixer grinder), chosen in Settings.
 - What a recipe needs is read from its name and steps (`src/lib/food/appliances.ts`): "air fry", "bake"/"preheat"/"oven", "microwave", "pressure cook"/"whistles", "blend"/"grind"/"purée", and so on. Pan words like "toast the jeera" or "dry roast" don't count. A blender and a mixer grinder stand in for each other. No tagging needed, and pasted or AI recipes are covered too.
 - Swipe suggestions and AI ideas leave out dishes needing an appliance the cook lacks (ideas: in the prompt and checked in code). The recipe page shows a note instead of hiding the dish.
+
+## Wardrobe (stage 6)
+
+- Tables (migration 0008): `clothing_items` (kind top/bottom/one-piece/layer, colour, pattern, seasons, occasions, style fem/masc/common, warmth light/medium/warm, original and clean image paths, status processing/review/ready), `outfits` (saved favourites, item id list), `wears` (date + item ids). Private storage bucket `clothes`.
+- An outfit is a top and a bottom, or one one-piece, plus at most one layer (simplest rule that covers kurtas, sarees and dresses). Shoes and bags are out per the spec.
+- `src/lib/wardrobe/rules.ts` checks every outfit in code: masc mode never uses a fem item, only reviewed items, nothing hidden by **Not today**.
+- "Last worn" is read from `wears`, not stored on items.
