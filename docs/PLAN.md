@@ -91,3 +91,6 @@ Private Supabase Storage bucket. Images are resized in the browser before upload
 - `save_recipe` saves a recipe and its ingredients atomically, refusing a stale edit (`changed_elsewhere`).
 - `cook_recipe` deducts each line in the item's own unit as one Undo group and logs a `cook_sessions` row. `undo_cook` reverses it. Inline amount changes are sent as lines and never touch the recipe.
 - `touch_updated_at` uses `clock_timestamp()` so updates inside one transaction still change `updated_at`.
+- Unit conversion works only within a family (g/kg; ml/litres/cups/tbsp/tsp; pieces/dozen). Cups of rice against kg of rice can't be converted safely, so the cook screen asks for that amount.
+- Full/Half/Low items (spices, oil) aren't deducted when cooking by default. The user can lower the level on the cook screen.
+- "Ready to cook" means every required ingredient is in stock in a big enough amount. Optional ones never block.

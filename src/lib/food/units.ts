@@ -14,9 +14,20 @@ const UNITS: { plural: string; singular: string; also: string[] }[] = [
   { plural: "g", singular: "g", also: ["gm", "gms", "gram", "grams"] },
   { plural: "litres", singular: "litre", also: ["l", "ltr", "liter", "liters", "lt"] },
   { plural: "ml", singular: "ml", also: [] },
+  // Recipe-only measures.
+  { plural: "tbsp", singular: "tbsp", also: ["tablespoon", "tablespoons", "tbs", "tbl"] },
+  { plural: "tsp", singular: "tsp", also: ["teaspoon", "teaspoons", "tsps"] },
+  { plural: "pinches", singular: "pinch", also: [] },
+  { plural: "cloves", singular: "clove", also: [] },
+  { plural: "inches", singular: "inch", also: ["in", "\"", "inch piece"] },
+  { plural: "handfuls", singular: "handful", also: [] },
+  { plural: "sprigs", singular: "sprig", also: [] },
 ];
 
-export const UNIT_CHOICES = UNITS.map((u) => u.plural);
+// Units offered for stock. Recipe-only measures (tsp, pinch…) are left out.
+const RECIPE_ONLY = new Set(["tbsp", "tsp", "pinches", "cloves", "inches", "handfuls", "sprigs"]);
+export const UNIT_CHOICES = UNITS.map((u) => u.plural).filter((u) => !RECIPE_ONLY.has(u));
+export const RECIPE_UNIT_CHOICES = UNITS.map((u) => u.plural);
 
 // "pkt" -> "packets". Unknown words return null.
 export function normalizeUnit(word: string): string | null {
