@@ -94,3 +94,6 @@ Private Supabase Storage bucket. Images are resized in the browser before upload
 - Unit conversion works only within a family (g/kg; ml/litres/cups/tbsp/tsp; pieces/dozen). Cups of rice against kg of rice can't be converted safely, so the cook screen asks for that amount.
 - Full/Half/Low items (spices, oil) aren't deducted when cooking by default. The user can lower the level on the cook screen.
 - "Ready to cook" means every required ingredient is in stock in a big enough amount. Optional ones never block.
+- The recipe form takes amounts for the whole recipe ("120 g for 2 servings") and stores them per serving.
+- **Save as my version** saves a new recipe linked to the original (`parent_id`). If the name is unchanged, it adds "(my version)".
+- A "never" food in a recipe's ingredients shows a warning on the form. AI suggestions (stage 5) will filter them out in code.
