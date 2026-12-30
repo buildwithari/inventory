@@ -32,7 +32,7 @@ export function QuickSheet({ children, ...item }: Props) {
               Close
             </button>
           </div>
-          <QuickActions {...item} />
+          <QuickActions {...item} onDone={() => ref.current?.close()} />
         </div>
       </dialog>
     </>

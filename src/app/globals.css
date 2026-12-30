@@ -75,19 +75,10 @@ body {
   border: 2px solid var(--olive);
 }
 
-@keyframes bounce-tap {
-  0%, 100% { transform: rotate(var(--tilt, 0deg)) scale(1); }
-  40% { transform: rotate(var(--tilt, 0deg)) scale(0.92); }
-  70% { transform: rotate(var(--tilt, 0deg)) scale(1.06); }
-}
 .sticker {
   transform: rotate(var(--tilt, 0deg));
-  transition: transform 150ms;
 }
-.sticker:active { animation: bounce-tap 350ms ease-out; }
-@media (prefers-reduced-motion: reduce) {
-  .sticker:active { animation: none; }
-}
+
 
 /* ---------- Motion ---------- */
 
@@ -167,3 +158,142 @@ dialog.sheet[open]::backdrop { animation: fade-in 250ms ease-out; }
     transition-duration: 1ms !important;
   }
 }
+
+/* ---------- Home screen ---------- */
+
+/* Stickers bob gently, each on its own beat. */
+@keyframes bob {
+  0%, 100% { transform: rotate(var(--tilt, 0deg)) translateY(0); }
+  50% { transform: rotate(calc(var(--tilt, 0deg) * -0.4)) translateY(-6px); }
+}
+.sticker-idle { animation: bob 3.6s ease-in-out infinite; animation-delay: var(--bob-delay, 0s); }
+.sticker-idle:hover { animation-duration: 1.4s; }
+
+/* Tapped: a happy hop, then doors swing open or steam rises. */
+@keyframes hop {
+  0% { transform: rotate(var(--tilt, 0deg)) scale(1); }
+  35% { transform: rotate(0deg) scale(0.9); }
+  70% { transform: rotate(0deg) scale(1.08) translateY(-8px); }
+  100% { transform: rotate(0deg) scale(1.04) translateY(-4px); }
+}
+.sticker[data-open] { animation: hop 420ms var(--spring) forwards; }
+
+.door { transform-box: fill-box; transition: transform 380ms var(--spring) 80ms; }
+.door-left { transform-origin: left center; }
+.door-right { transform-origin: right center; }
+.sticker[data-open] .door-left { transform: scaleX(0.14) skewY(-8deg); }
+.sticker[data-open] .door-right { transform: scaleX(0.14) skewY(8deg); }
+
+@keyframes steam {
+  0% { opacity: 0; transform: translateY(6px); }
+  40% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-10px); }
+}
+.steam { opacity: 0; }
+.sticker[data-open] .steam { animation: steam 700ms ease-out; }
+
+/* Burst of hearts and flowers from a tapped sticker. --a is the direction. */
+@keyframes burst {
+  0% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--a)) translateY(0) rotate(calc(var(--a) * -1)) scale(0.3); }
+  15% { opacity: 1; }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--a)) translateY(-80px) rotate(calc(var(--a) * -1)) scale(1.3); }
+}
+.burst {
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  z-index: 1;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--cherry);
+  -webkit-text-stroke: 1.5px white;
+  paint-order: stroke fill;
+  animation: burst 650ms var(--ease-out) forwards;
+}
+.burst:nth-child(even) { color: var(--rose); }
+.burst:nth-child(3n) { color: #e6c65c; }
+
+/* Doodles drift and turn slowly. */
+@keyframes drift {
+  0%, 100% { transform: translate(0, 0) rotate(-8deg); }
+  33% { transform: translate(6px, -10px) rotate(6deg); }
+  66% { transform: translate(-5px, -4px) rotate(-2deg); }
+}
+.doodle { animation: drift 11s ease-in-out infinite; animation-delay: var(--drift-delay, 0s); }
+
+/* Greeting letters wave in. */
+@keyframes wave-in {
+  from { opacity: 0; transform: translateY(8px) rotate(-6deg); }
+  to { opacity: 1; transform: none; }
+}
+.wave-in > span { display: inline-block; animation: wave-in 500ms var(--spring) both; animation-delay: calc(var(--i) * 28ms); }
+
+/* ---------- Happy moments ---------- */
+
+/* Recipe-card toast slides up with a tilt; its stamp thumps down. */
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(30px) rotate(calc(var(--tilt) * 4)); }
+  to { opacity: 1; transform: rotate(var(--tilt)); }
+}
+.toast { animation: toast-in 420ms var(--spring) both; transform: rotate(var(--tilt)); }
+
+@keyframes stamp {
+  0% { opacity: 0; transform: translateY(-50%) rotate(-28deg) scale(2.2); }
+  60% { opacity: 1; transform: translateY(-50%) rotate(-12deg) scale(0.92); }
+  100% { opacity: 1; transform: translateY(-50%) rotate(-12deg) scale(1); }
+}
+.stamp {
+  position: absolute;
+  right: 0.75rem;
+  top: 55%;
+  padding: 0.1rem 0.45rem;
+  border: 2.5px solid var(--cherry);
+  border-radius: 0.4rem;
+  color: var(--cherry);
+  font-family: var(--font-title), cursive;
+  font-size: 0.95rem;
+  opacity: 0.85;
+  animation: stamp 450ms var(--spring) 180ms both;
+}
+
+/* Confetti falls, sways and spins. */
+@keyframes fall {
+  0% { opacity: 0; transform: translateY(-10vh) translateX(0) rotate(0); }
+  10% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(105vh) translateX(var(--sway)) rotate(var(--spin)); }
+}
+.confetti {
+  position: absolute;
+  top: 0;
+  -webkit-text-stroke: 1px white;
+  paint-order: stroke fill;
+  animation: fall var(--fall-time) cubic-bezier(0.3, 0.5, 0.5, 1) var(--fall-delay) both;
+}
+
+/* "Use soon" gives a little wiggle every few seconds. */
+@keyframes nudge {
+  0%, 88%, 100% { transform: rotate(0); }
+  91% { transform: rotate(-8deg); }
+  94% { transform: rotate(7deg); }
+  97% { transform: rotate(-4deg); }
+}
+.nudge { display: inline-block; animation: nudge 4.5s ease-in-out infinite; animation-delay: var(--nudge-delay, 0s); }
+
+/* ---------- Bunting and empty states ---------- */
+
+@keyframes sway {
+  0%, 100% { transform: rotate(-6deg); }
+  50% { transform: rotate(6deg); }
+}
+.flag { transform-origin: top center; animation: sway 3s ease-in-out infinite; animation-delay: var(--flag-delay, 0s); }
+
+@keyframes roll {
+  0%, 100% { transform: translateX(0) rotate(0); }
+  50% { transform: translateX(10px) rotate(40deg); }
+}
+.lonely-cherry { transform-box: fill-box; transform-origin: center bottom; animation: roll 4s ease-in-out infinite; }
+
+/* Jars fill smoothly when the level changes. */
+.jar-fill { transition: y 450ms var(--spring), height 450ms var(--spring); }

@@ -3,15 +3,18 @@
 import { useState, useTransition } from "react";
 import { setAmount, takeSome, undoChange, type StockResult } from "@/app/(private)/fridge/actions";
 import { formatNumber, formatQty, LEVELS } from "@/lib/food/quantity";
+import { useToast } from "../toaster";
+import { Jar } from "./jar";
 import type { Measure } from "@/lib/food/types";
 import { unitLabel } from "@/lib/food/units";
 
-type Props = { itemId: string; name: string; measure: Measure; unit: string; total: number };
+type Props = { itemId: string; name: string; measure: Measure; unit: string; total: number; onDone?: () => void };
 type Mode = "set" | "used" | "wasted";
 
 const small = "btn btn-outline min-h-[44px] px-3 py-1";
 
-export function QuickActions({ itemId, name, measure, unit, total }: Props) {
+export function QuickActions({ itemId, name, measure, unit, total, onDone }: Props) {
+  const toast = useToast();
   const [mode, setMode] = useState<Mode>("set");
   const [value, setValue] = useState(measure === "level" ? total : Math.max(total, 0));
   const [amount, setAmountTaken] = useState(Math.min(1, total || 1));
@@ -20,7 +23,12 @@ export function QuickActions({ itemId, name, measure, unit, total }: Props) {
 
   const run = (fn: () => Promise<StockResult>) =>
     start(async () => {
-      setResult(await fn());
+      const r = await fn();
+      if (!r.ok) return setResult(r);
+      setResult(null);
+      const group = r.group;
+      toast(r.message, group ? { undo: async () => void (await undoChange(group)) } : undefined);
+      onDone?.();
     });
 
   const levelButtons = (onPick: (v: number) => void, below?: number) => (
@@ -28,7 +36,8 @@ export function QuickActions({ itemId, name, measure, unit, total }: Props) {
       {[...LEVELS, { key: "out", label: "Out", value: 0 }]
         .filter((l) => below === undefined || l.value < below)
         .map((l) => (
-          <button key={l.key} type="button" className={small} disabled={pending} onClick={() => onPick(l.value)}>
+          <button key={l.key} type="button" className={`${small} gap-2`} disabled={pending} onClick={() => onPick(l.value)}>
+            <Jar level={l.value} size={16} />
             {l.label}
           </button>
         ))}
@@ -55,6 +64,7 @@ export function QuickActions({ itemId, name, measure, unit, total }: Props) {
     <div className="space-y-4">
       <p>
         Now: <strong>{total > 0 ? formatQty(total, measure, unit) : "none"}</strong>
+        {measure === "level" && <span className="ml-2 inline-block align-middle"><Jar level={total} size={18} /></span>}
       </p>
 
       <div className="flex gap-2" role="tablist">
@@ -109,18 +119,8 @@ export function QuickActions({ itemId, name, measure, unit, total }: Props) {
           </div>
         ))}
 
-      {result && (
-        <div role="status" className="flex items-center gap-3">
-          <span className={result.ok ? "" : "font-semibold text-cherry"}>{result.message}</span>
-          {result.ok && result.group && (
-            <button
-              type="button" className={small} disabled={pending}
-              onClick={() => run(async () => { const r = await undoChange(result.group!); return { ...r, group: undefined }; })}
-            >
-              Undo
-            </button>
-          )}
-        </div>
+      {result && !result.ok && (
+        <p role="status" className="font-semibold text-cherry">{result.message}</p>
       )}
       <span className="sr-only">{name}</span>
     </div>
