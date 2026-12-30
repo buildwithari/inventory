@@ -145,3 +145,6 @@ Private Supabase Storage bucket. Images are resized in the browser before upload
 - An outfit is a top and a bottom, or one one-piece, plus at most one layer (simplest rule that covers kurtas, sarees and dresses). Shoes and bags are out per the spec.
 - `src/lib/wardrobe/rules.ts` checks every outfit in code: masc mode never uses a fem item, only reviewed items, nothing hidden by **Not today**.
 - "Last worn" is read from `wears`, not stored on items.
+- **Adding:** photos are shrunk on the phone and uploaded to the user's folder, then rows are made as `processing`. After the response (`after()`), Claude tags each photo (vision, low effort, a few seconds; the user chose Claude for all non-image AI) and Gemini makes a clean flat-lay picture, two items at a time. Either can fail alone; the item still reaches Review. Items stuck in `processing` for 3 minutes move to Review with what they have.
+- **Review tray:** your photo beside the tidy picture. Choose either, **Try again** (keeps typed details), fix details, then **Add to closet**. Tidy pictures count toward the daily image cap.
+- Deleting an item removes its pictures. Past wears keep their dates; outfits skip items that no longer exist.
