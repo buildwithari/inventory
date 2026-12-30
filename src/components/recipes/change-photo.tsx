@@ -1,20 +1,34 @@
 "use client";
 
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
-import { setRecipePhoto } from "@/app/(private)/fridge/recipes/actions";
+import { findStockPhotos, pickStockPhoto, setRecipePhoto } from "@/app/(private)/fridge/recipes/actions";
+import type { StockPhoto } from "@/lib/stock-photos";
 import { useToast } from "@/components/toaster";
 import { resizeImage } from "@/lib/resize-image";
 import { createClient } from "@/lib/supabase/client";
 
-// "Change photo": upload your own, or go back to the drawing.
-export function ChangePhoto({ recipeId, userId, hasPhoto }: { recipeId: string; userId: string; hasPhoto: boolean }) {
+// "Change photo": upload your own, pick a free stock photo, or go back to the drawing.
+export function ChangePhoto({ recipeId, recipeName, userId, hasPhoto }: { recipeId: string; recipeName: string; userId: string; hasPhoto: boolean }) {
   const ref = useRef<HTMLDialogElement>(null);
   const file = useRef<HTMLInputElement>(null);
   const router = useRouter();
   const toast = useToast();
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const [query, setQuery] = useState(recipeName);
+  const [photos, setPhotos] = useState<StockPhoto[] | null>(null);
+
+  function search(e?: React.FormEvent) {
+    e?.preventDefault();
+    setError(null);
+    start(async () => {
+      const found = await findStockPhotos(query);
+      setPhotos(found);
+      if (!found.length) setError("No photos found. Try a simpler name, like “dal”.");
+    });
+  }
 
   const close = () => ref.current?.close();
   const done = (message: string) => { close(); toast(message, { stamp: "Snap!" }); router.refresh(); };
@@ -59,6 +73,32 @@ export function ChangePhoto({ recipeId, userId, hasPhoto }: { recipeId: string; 
           <button type="button" className="btn w-full" disabled={pending} onClick={() => file.current?.click()}>
             {pending ? "Adding photo…" : "📷 Take or choose a photo"}
           </button>
+          {photos === null ? (
+            <button type="button" className="btn btn-outline w-full" disabled={pending} onClick={() => search()}>
+              🔎 Find a free stock photo
+            </button>
+          ) : (
+            <div className="space-y-2">
+              <form onSubmit={search} className="flex gap-2">
+                <input value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search stock photos" className="min-w-0 flex-1 rounded-full border-2 border-sage bg-white px-4 py-1.5" />
+                <button className="btn btn-outline min-h-0 px-3 py-1" disabled={pending}>Search</button>
+              </form>
+              <ul className="grid grid-cols-3 gap-2">
+                {photos.map((p) => (
+                  <li key={p.id}>
+                    <button
+                      type="button" disabled={pending} aria-label={`Use this photo (${p.credit})`}
+                      className="relative block aspect-square w-full overflow-hidden rounded-lg ring-2 ring-transparent transition hover:ring-cherry focus-visible:ring-cherry"
+                      onClick={() => start(async () => { const r = await pickStockPhoto(recipeId, p.id); if (r.ok) done("Photo added."); else setError("Couldn't use that one. Try another."); })}
+                    >
+                      <Image src={p.thumb} alt="" fill unoptimized sizes="33vw" className="object-cover" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <p className="text-xs">Free photos from Openverse. Each keeps a small credit to its photographer.</p>
+            </div>
+          )}
           {hasPhoto && (
             <button
               type="button" className="btn btn-outline w-full" disabled={pending}

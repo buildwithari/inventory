@@ -123,3 +123,4 @@ Private Supabase Storage bucket. Images are resized in the browser before upload
 - Photos live in the private Supabase Storage bucket `dish-images` (migration 0006), one folder per user, shown through 1-hour signed links (`src/lib/images.ts`).
 - Uploads are shrunk on the device to 1400 px JPEG before upload. The old file is deleted when replaced, unless another recipe (a "my version" copy) still uses it.
 - Order per the spec: the user's photo, then a stock photo, then an AI picture; the drawing (`RecipeArt`) shows whenever there is none. **Change photo** is on every recipe page.
+- Stock photos come from Openverse (free, openly licensed, no key; simplest free option). The server looks the chosen photo up again by id, downloads it (JPEG/PNG/WebP, under 5 MB) into the user's storage, and stores a credit line ("Photo: name, CC BY 2.0") shown on the image.

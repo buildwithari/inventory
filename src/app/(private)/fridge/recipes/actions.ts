@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { generateJson } from "@/lib/ai/claude";
 import { requireUser } from "@/lib/auth";
 import { DISH_BUCKET } from "@/lib/images";
+import { fetchStockPhoto, searchStockPhotos, type StockPhoto } from "@/lib/stock-photos";
 import type { CookLine } from "@/lib/food/cook";
 import { parseRecipeText } from "@/lib/food/parse-recipe";
 import { getRecipe } from "@/lib/food/recipe-data";
@@ -160,4 +161,26 @@ export async function setRecipePhoto(recipeId: string, path: string | null, cred
   }
   revalidatePath("/fridge", "layout");
   return { ok: true };
+}
+
+export async function findStockPhotos(query: string): Promise<StockPhoto[]> {
+  await requireUser();
+  try {
+    return await searchStockPhotos(query);
+  } catch {
+    return [];
+  }
+}
+
+// Copy a chosen stock photo into the user's storage, with its credit line.
+export async function pickStockPhoto(recipeId: string, photoId: string): Promise<{ ok: boolean }> {
+  const { supabase, userId } = await requireUser();
+  if (!UUID.test(recipeId)) return { ok: false };
+  const photo = await fetchStockPhoto(photoId).catch(() => null);
+  if (!photo) return { ok: false };
+  const ext = photo.type === "image/png" ? "png" : photo.type === "image/webp" ? "webp" : "jpg";
+  const path = `${userId}/${recipeId}-stock-${Date.now()}.${ext}`;
+  const { error } = await supabase.storage.from(DISH_BUCKET).upload(path, photo.bytes, { contentType: photo.type });
+  if (error) return { ok: false };
+  return setRecipePhoto(recipeId, path, photo.credit);
 }
