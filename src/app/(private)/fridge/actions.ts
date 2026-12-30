@@ -2,12 +2,15 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { generateJson } from "@/lib/ai/gemini";
 import { requireUser } from "@/lib/auth";
 import { listItems } from "@/lib/food/data";
 import { findItem } from "@/lib/food/names";
+import { parseHaul, type ParsedLine } from "@/lib/food/parse-haul";
 import { defaultUseBy, openedUseBy } from "@/lib/food/shelf-life";
 import { LOCATIONS, type FoodItem, type Location } from "@/lib/food/types";
 import { normalizeUnit } from "@/lib/food/units";
+import { validateHaulLines } from "@/lib/food/validate-haul";
 import { date, num, oneOf, text, type ActionResult } from "@/lib/form";
 import { getToday } from "@/lib/today";
 
@@ -260,4 +263,48 @@ export async function saveHaul(lines: HaulLine[], boughtOn: string): Promise<Sto
   const saved = clean.length - failed.length;
   if (failed.length) return { ok: saved > 0, message: `Saved ${saved}. Couldn't save: ${failed.join(", ")}.`, group: saved ? group : undefined, saved };
   return { ok: true, message: `Saved ${saved} item${saved === 1 ? "" : "s"}.`, group, saved };
+}
+
+const HAUL_SYSTEM = `You turn a grocery list into structured items for a home kitchen inventory in India.
+The text may be typed or dictated, in English, Hinglish or Hindi words written in English letters.
+Rules:
+- One entry per food. Keep the user's own food names (e.g. "paneer", "dhania"), in singular or plural as written.
+- quantity is a number. "half" = 0.5, "a dozen" = 12 with unit "pieces".
+- unit is one of: pieces, cups, packets, bunches, bottles, jars, boxes, cans, loaves, kg, g, litres, ml.
+  If no unit is given, use "pieces".
+- Spices, salt, sugar, oil, ghee, tea and coffee use measure "level" with level "full", "half" or "low"
+  (default "full"). Everything else uses measure "count".
+- Ignore words that are not food or kitchen items. Never invent items that are not in the text.`;
+
+const HAUL_SCHEMA = {
+  type: "object",
+  properties: {
+    items: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          name: { type: "string" },
+          measure: { type: "string", enum: ["count", "level"] },
+          quantity: { type: "number" },
+          unit: { type: "string" },
+          level: { type: "string", enum: ["full", "half", "low"] },
+        },
+        required: ["name", "measure"],
+      },
+    },
+  },
+  required: ["items"],
+};
+
+// Read a typed or dictated haul. Uses AI when it is set up, and the built-in reader otherwise.
+export async function readHaul(text: string): Promise<{ lines: ParsedLine[]; usedAI: boolean }> {
+  const { supabase } = await requireUser();
+  const input = String(text ?? "").slice(0, 4000);
+  if (!input.trim()) return { lines: [], usedAI: false };
+
+  const raw = await generateJson(supabase, "parse_haul", { system: HAUL_SYSTEM, input, schema: HAUL_SCHEMA });
+  const lines = raw ? validateHaulLines(raw) : null;
+  if (lines && lines.length) return { lines, usedAI: true };
+  return { lines: parseHaul(input), usedAI: false };
 }
