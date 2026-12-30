@@ -1,4 +1,7 @@
-import type { ReactNode } from "react";
+"use client";
+
+import { useEffect, type ReactNode } from "react";
+import { useToast } from "../toaster";
 import { LEVELS } from "@/lib/food/quantity";
 import { LOCATIONS, type Location } from "@/lib/food/types";
 import { UNIT_CHOICES } from "@/lib/food/units";
@@ -62,10 +65,15 @@ export function UnitList() {
   );
 }
 
+// Successes show as a toast; problems stay next to the form.
 export function FormMessage({ state }: { state: { ok: boolean; message: string } | null }) {
-  if (!state) return null;
+  const toast = useToast();
+  useEffect(() => {
+    if (state?.ok) toast(state.message);
+  }, [state, toast]);
+  if (!state || state.ok) return null;
   return (
-    <p role="status" className={state.ok ? "" : "font-semibold text-cherry"}>
+    <p role="status" className="font-semibold text-cherry">
       {state.message}
     </p>
   );

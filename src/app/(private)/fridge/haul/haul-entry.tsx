@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useState, useTransition } from "react";
+import { Confetti } from "@/components/confetti";
+import { useToast } from "@/components/toaster";
 import { inputClass, LEVEL_OPTIONS, LOCATION_OPTIONS, Pills, UnitList } from "@/components/food/fields";
 import { findItem } from "@/lib/food/names";
 import type { ParsedLine } from "@/lib/food/parse-haul";
@@ -22,6 +24,8 @@ export function HaulEntry({ today, existing }: { today: string; existing: Existi
   const [rows, setRows] = useState<Row[] | null>(null);
   const [result, setResult] = useState<StockResult | null>(null);
   const [usedAI, setUsedAI] = useState(false);
+  const [celebrations, setCelebrations] = useState(0);
+  const toast = useToast();
   const [pending, start] = useTransition();
 
   // An existing item keeps its own place, measure and unit.
@@ -50,8 +54,13 @@ export function HaulEntry({ today, existing }: { today: string; existing: Existi
     const lines: HaulLine[] = rows.map(({ name, qty, unit, measure, location, useBy }) => ({ name, qty, unit, measure, location, useBy }));
     start(async () => {
       const r = await saveHaul(lines, boughtOn);
-      setResult(r);
-      if (r.ok) { setRows(null); setText(""); }
+      if (!r.ok) return setResult(r);
+      setResult(null);
+      setRows(null);
+      setText("");
+      setCelebrations((n) => n + 1);
+      const group = r.group;
+      toast(r.message, group ? { stamp: "Stocked!", undo: async () => void (await undoChange(group)) } : undefined);
     });
   }
 
@@ -85,7 +94,8 @@ export function HaulEntry({ today, existing }: { today: string; existing: Existi
           <input type="date" value={boughtOn} onChange={(e) => setBoughtOn(e.target.value)} className={inputClass} />
         </label>
 
-        {result && <SaveResult result={result} pending={pending} onUndo={(g) => start(async () => setResult(await undoChange(g)))} />}
+        {celebrations > 0 && <Confetti key={celebrations} />}
+        {result && !result.ok && <p role="status" className="font-semibold text-cherry">{result.message}</p>}
 
         <div className="flex gap-3">
           <button type="button" className="btn" disabled={!text.trim() || pending} onClick={read}>
@@ -167,19 +177,6 @@ export function HaulEntry({ today, existing }: { today: string; existing: Existi
         </button>
         <button type="button" className="btn btn-outline" onClick={() => setRows(null)}>Back to the list</button>
       </div>
-    </div>
-  );
-}
-
-function SaveResult({ result, pending, onUndo }: { result: StockResult; pending: boolean; onUndo: (group: string) => void }) {
-  return (
-    <div role="status" className="paper flex flex-wrap items-center gap-3 p-3">
-      <span className={result.ok ? "font-semibold" : "font-semibold text-cherry"}>{result.message}</span>
-      {result.ok && result.group && (
-        <button type="button" className="btn btn-outline min-h-0 px-3 py-1" disabled={pending} onClick={() => onUndo(result.group!)}>
-          Undo
-        </button>
-      )}
     </div>
   );
 }
