@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { RecipeArt } from "@/components/recipes/recipe-art";
 import { formatNumber } from "@/lib/food/quantity";
@@ -57,6 +58,10 @@ export function RecipeView({ recipe, items, today }: { recipe: Recipe; items: It
           })}
         </ul>
       </section>
+
+      <Link href={`/fridge/recipes/${recipe.id}/cook?servings=${servings}`} transitionTypes={["nav-forward"]} className="btn w-full">
+        Cook this for {servings}
+      </Link>
 
       {recipe.steps.length > 0 && (
         <section>

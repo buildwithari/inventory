@@ -350,3 +350,24 @@ dialog.sheet[open]::backdrop { animation: fade-in 250ms ease-out; }
   50% { transform: translateY(-3px); opacity: 0.95; }
 }
 .art-steam { animation: art-steam 3s ease-in-out infinite; }
+
+/* Cooking: steps tick off with a little pop; the finished dish hops. */
+.step { transition: background-color 150ms; }
+.step:hover { background: color-mix(in srgb, var(--butter) 30%, transparent); }
+.step-dot {
+  display: inline-grid; place-items: center; flex: none;
+  width: 1.6rem; height: 1.6rem; border-radius: 999px;
+  border: 2px solid var(--olive); font-weight: 700; font-size: 0.85rem;
+  transition: transform 300ms var(--spring), background-color 150ms, color 150ms;
+}
+.step-done .step-dot { background: var(--olive); color: var(--cream); transform: scale(1.15) rotate(-8deg); }
+.cooked-hop { animation: cooked-hop 900ms var(--spring) 2; }
+@keyframes cooked-hop {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  40% { transform: translateY(-18px) rotate(-4deg); }
+  70% { transform: translateY(0) rotate(3deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cooked-hop { animation: none; }
+  .step-done .step-dot { transform: none; }
+}
