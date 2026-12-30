@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { FridgeTabs } from "@/components/fridge-tabs";
 import { PageTransition } from "@/components/page-transition";
 import { SectionHeader } from "@/components/section-header";
@@ -25,6 +26,9 @@ export default async function RecipesPage() {
       <SectionHeader title="Fridge" pattern="green" />
       <FridgeTabs current="recipes" />
       <main className="mx-auto w-full max-w-3xl flex-1 space-y-4 p-4">
+        <div className="flex justify-end">
+          <Link href="/fridge/recipes/new" transitionTypes={["nav-forward"]} className="btn">+ Add recipe</Link>
+        </div>
         {recipes.length === 0 ? (
           <div className="recipe-card mx-auto max-w-md text-center">
             <p className="title-script pr-1 text-2xl text-cherry">Your recipe box is empty</p>
