@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { describeUseBy } from "@/lib/food/dates";
 import { formatQty } from "@/lib/food/quantity";
 import { flags, nextUseBy, totalQty } from "@/lib/food/stock";
@@ -11,7 +12,7 @@ export function ItemRow({ item, today }: { item: ItemWithBatches; today: string 
   const out = f.includes("out");
 
   return (
-    <div className={`flex items-center justify-between gap-3 py-3 ${out ? "opacity-60" : ""}`}>
+    <Link href={`/fridge/item/${item.id}`} className={`flex items-center justify-between gap-3 py-3 ${out ? "opacity-60" : ""}`}>
       <div className="min-w-0">
         <p className="truncate font-semibold">
           {item.name}
@@ -36,6 +37,6 @@ export function ItemRow({ item, today }: { item: ItemWithBatches; today: string 
           ))}
         </span>
       </div>
-    </div>
+    </Link>
   );
 }

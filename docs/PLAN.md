@@ -66,3 +66,6 @@ Private Supabase Storage bucket. Images are resized in the browser before upload
 - Stock only changes through `add_stock`, `consume_stock`, `set_stock` and `undo_group` (SQL functions). They are atomic, use relative updates, and log every change in `inventory_events`.
 - `npm run test:db` runs migrations and SQL tests against a throwaway local Postgres.
 - Use-by defaults, home location and Full/Half/Low guesses come from keyword rules in `src/lib/food/shelf-life.ts`. They are rough rules of thumb and always editable. **Opened** sets use-by to the opened keep time, but never later than the current date. In the freezer, Opened changes nothing.
+- Adding food whose name or alias matches an existing item adds a batch to that item instead of making a duplicate.
+- Moving an item to another place recalculates use-by for its unopened batches.
+- "Today" comes from the device's time zone, saved in a `tz` cookie, so use-by dates match the user's day.
