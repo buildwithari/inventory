@@ -97,3 +97,5 @@ Private Supabase Storage bucket. Images are resized in the browser before upload
 - The recipe form takes amounts for the whole recipe ("120 g for 2 servings") and stores them per serving.
 - **Save as my version** saves a new recipe linked to the original (`parent_id`). If the name is unchanged, it adds "(my version)".
 - A "never" food in a recipe's ingredients shows a warning on the form. AI suggestions (stage 5) will filter them out in code.
+- **Cooking:** Cook this (with chosen servings) → tick off steps → Cooked it → "What did you use?" with editable amounts, Didn't use, and a level choice for Full/Half/Low items (default: leave as is). When the recipe unit can't convert to the pantry unit (1 onion vs kg), a second box asks how much to take, in the pantry's unit (default 0).
+- Taking stock is one Undo group (`cook_recipe`); the toast's Undo calls `undo_cook`. Changed amounts prompt "Save these to the recipe too?", No by default.

@@ -4,7 +4,9 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { generateJson } from "@/lib/ai/gemini";
 import { requireUser } from "@/lib/auth";
+import type { CookLine } from "@/lib/food/cook";
 import { parseRecipeText } from "@/lib/food/parse-recipe";
+import { getRecipe } from "@/lib/food/recipe-data";
 import { draftFromAI } from "@/lib/food/validate-recipe";
 import { cleanRecipe, type RecipeDraft } from "@/lib/food/recipe-input";
 
@@ -90,4 +92,46 @@ export async function readRecipe(text: string): Promise<{ draft: RecipeDraft; us
   const draft = raw ? draftFromAI(raw) : null;
   if (draft && draft.ingredients.length) return { draft, usedAI: true };
   return { draft: parseRecipeText(input), usedAI: false };
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+// Take what was used from the pantry. Everything shares one Undo.
+export async function cookRecipe(recipeId: string, servings: number, lines: CookLine[]): Promise<{ ok: true; session: string } | { ok: false; message: string }> {
+  const { supabase } = await requireUser();
+  if (!UUID.test(recipeId) || !(servings > 0 && servings <= 50)) return { ok: false, message: "Something looks off. Please reload." };
+  const clean = (Array.isArray(lines) ? lines : [])
+    .filter((l) => UUID.test(String(l?.item_id)) && Number.isFinite(l?.qty) && l.qty > 0 && l.qty < 100_000)
+    .map((l) => ({ item_id: l.item_id, qty: l.qty }));
+  const { data, error } = await supabase.rpc("cook_recipe", { p_recipe: recipeId, p_servings: servings, p_lines: clean });
+  if (error || !data) return { ok: false, message: "Couldn't update the pantry. Please try again." };
+  revalidatePath("/fridge", "layout");
+  return { ok: true, session: data as string };
+}
+
+export async function undoCook(session: string): Promise<void> {
+  const { supabase } = await requireUser();
+  if (!UUID.test(session)) return;
+  await supabase.rpc("undo_cook", { p_session: session });
+  revalidatePath("/fridge", "layout");
+}
+
+// "Save these to the recipe too?": store the amounts used, per serving.
+export async function saveCookAmounts(recipeId: string, changes: { index: number; qty_per_serving: number }[]): Promise<{ ok: boolean }> {
+  const { supabase } = await requireUser();
+  const recipe = await getRecipe(supabase, recipeId);
+  if (!recipe) return { ok: false };
+  const ingredients = recipe.recipe_ingredients.map((ing, i) => {
+    const c = changes.find((x) => x.index === i && Number.isFinite(x.qty_per_serving) && x.qty_per_serving > 0);
+    return { name: ing.name, unit: ing.unit, optional: ing.optional, qty_per_serving: c ? c.qty_per_serving : ing.qty_per_serving };
+  });
+  const { name, cuisine, meal_types, minutes, base_servings, steps, needs_soaking } = recipe;
+  const { error } = await supabase.rpc("save_recipe", {
+    p_id: recipeId,
+    p_recipe: { name, cuisine, meal_types, minutes, base_servings, steps, needs_soaking },
+    p_ingredients: ingredients,
+    p_seen: recipe.updated_at,
+  });
+  revalidatePath("/fridge/recipes", "layout");
+  return { ok: !error };
 }
