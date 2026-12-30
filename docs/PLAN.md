@@ -115,3 +115,5 @@ Private Supabase Storage bucket. Images are resized in the browser before upload
 - `src/lib/food/suggest.ts` ranks dishes for a meal: ingredients nearest their use-by first, then ready-to-cook, then preferred cuisine, then dishes not cooked for a while (never cooked counts as 60 days). Dislikes (matched as whole words in the dish name) go last. Never foods (in any ingredient) are left out entirely.
 - A recipe with no meal types shows for every meal. **Under 30 minutes** leaves out recipes with no time set.
 - The meal is preselected by local time: breakfast before 11, lunch before 4 pm, snack before 6 pm, then dinner.
+- The swipe screen (`fridge/suggest`) ranks on the device, so changing the meal or **Under 30 minutes** is instant. Left (or **Not now**, or ←) shows the next dish; right (or **See recipe**, or →) opens the recipe. Nothing about a swipe is saved, so skipped dishes come back next time.
+- A card missing required ingredients offers **Add to shopping list** (skips names already on the list) and **Cook anyway**.

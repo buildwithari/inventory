@@ -26,8 +26,9 @@ export default async function RecipesPage() {
       <SectionHeader title="Fridge" pattern="green" />
       <FridgeTabs current="recipes" />
       <main className="mx-auto w-full max-w-3xl flex-1 space-y-4 p-4">
-        <div className="flex justify-end">
-          <Link href="/fridge/recipes/new" transitionTypes={["nav-forward"]} className="btn">+ Add recipe</Link>
+        <div className="flex flex-wrap justify-end gap-2">
+          {recipes.length > 0 && <Link href="/fridge/suggest" transitionTypes={["nav-forward"]} className="btn">What should I cook?</Link>}
+          <Link href="/fridge/recipes/new" transitionTypes={["nav-forward"]} className="btn btn-outline">+ Add recipe</Link>
         </div>
         {recipes.length === 0 ? (
           <div className="recipe-card mx-auto max-w-md text-center">
