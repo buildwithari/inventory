@@ -68,9 +68,12 @@ export function SwipeDeck({ recipes, items, profile, startMeal, today }: Props) 
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
     setDrag(dx);
   }
-  function onUp() {
-    if (!start.current) return;
+  function onUp(e: PointerEvent) {
+    const s = start.current;
+    if (!s) return;
     start.current = null;
+    const moved = Math.hypot(e.clientX - s.x, e.clientY - s.y);
+    if (drag === 0 && moved < 8) return go("right"); // a tap
     if (drag <= -THRESHOLD) go("left");
     else if (drag >= THRESHOLD) go("right");
     else setDrag(0);
@@ -110,7 +113,7 @@ export function SwipeDeck({ recipes, items, profile, startMeal, today }: Props) 
               key={card.recipe.id}
               className={`swipe-card relative ${leaving || drag === 0 ? "swipe-settle" : ""}`}
               style={{ transform: `translateX(${offset}px) rotate(${offset / 18}deg)` }}
-              onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}
+              onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={() => { start.current = null; setDrag(0); }}
               aria-roledescription="dish card" aria-label={card.recipe.name}
             >
               <span className="swipe-stamp swipe-stamp-no" style={{ opacity: Math.min(Math.max(-drag / THRESHOLD, 0), 1) }} aria-hidden>Not now</span>
@@ -118,11 +121,12 @@ export function SwipeDeck({ recipes, items, profile, startMeal, today }: Props) 
               <DishCard s={card} today={today} />
             </div>
           </div>
-          <div className="mx-auto flex max-w-md justify-between gap-3">
-            <button type="button" className="btn btn-outline flex-1" onClick={() => go("left")}>← Not now</button>
-            <button type="button" className="btn flex-1" onClick={() => go("right")}>See recipe →</button>
+          {/* Hidden from view, but there for screen readers and keyboard users. */}
+          <div className="sr-only">
+            <button type="button" onClick={() => go("left")}>Not now, show the next dish</button>
+            <button type="button" onClick={() => go("right")}>Open the {card.recipe.name} recipe</button>
           </div>
-          <p className="text-center text-sm">{index + 1} of {deck.length} · swipe, or use the buttons or arrow keys</p>
+          <p className="text-center text-sm">{index + 1} of {deck.length} · swipe left for the next dish, tap to open</p>
         </>
       )}
     </div>
