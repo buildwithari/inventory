@@ -49,3 +49,23 @@ Vercel redeploys on every push to `main`, and makes a preview for every PR.
 - **Android (Chrome):** open the app URL, sign in, tap **⋮ → Add to Home screen → Install**.
 - **iPhone (Safari):** open the app URL, sign in, tap **Share → Add to Home Screen**. Notifications on iPhone only work from the installed app (iOS 16.4 or newer).
 - **Mac:** in Chrome, use the install icon in the address bar. In Safari, use **File → Add to Dock**.
+
+## Gemini (AI features)
+
+AI is optional. Without a key, everything still works, and lists are read by a built-in parser.
+
+1. Go to https://aistudio.google.com/apikey and click **Create API key**. Pick or create a Google Cloud project.
+2. Put it in `.env.local` as `GEMINI_API_KEY=...`, and add it in Vercel under **Settings → Environment Variables**. Redeploy.
+3. Text features use `gemini-3.8-flash` by default, which has a free tier. Change `GEMINI_TEXT_MODEL` to swap models.
+
+On the free tier, Google may use what you send to improve its products. Turn on billing for the project to stop that.
+
+### Budget alert
+
+An alert warns you about spending but does not stop it. The app adds its own daily image cap later.
+
+1. Open https://console.cloud.google.com/billing and pick the billing account linked to the key's project.
+2. Go to **Budgets & alerts → Create budget**. Scope it to that project.
+3. Set the amount to $100, and alerts at 50%, 90% and 100%. Make sure email alerts to billing admins are on.
+
+Settings in the app shows how many AI calls were made.

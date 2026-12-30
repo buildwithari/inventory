@@ -65,3 +65,16 @@ Private Supabase Storage bucket. Images are resized in the browser before upload
 - Batches are used oldest-bought first, as the spec says. Empty batches stay at 0 so Undo can refill them.
 - Stock only changes through `add_stock`, `consume_stock`, `set_stock` and `undo_group` (SQL functions). They are atomic, use relative updates, and log every change in `inventory_events`.
 - `npm run test:db` runs migrations and SQL tests against a throwaway local Postgres.
+- Use-by defaults, home location and Full/Half/Low guesses come from keyword rules in `src/lib/food/shelf-life.ts`. They are rough rules of thumb and always editable. **Opened** sets use-by to the opened keep time, but never later than the current date. In the freezer, Opened changes nothing.
+- Adding food whose name or alias matches an existing item adds a batch to that item instead of making a duplicate.
+- Moving an item to another place recalculates use-by for its unopened batches.
+- "Today" comes from the device's time zone, saved in a `tz` cookie, so use-by dates match the user's day.
+- **Add to inventory** parses typed text with a rule-based parser (`src/lib/food/parse-haul.ts`), so it works without AI. Gemini parsing is added on top and falls back to this. Dictation uses the phone keyboard's mic, the simplest option that works on Android and iPhone.
+- A haul is saved as one event group, so Undo takes back the whole haul.
+
+## AI
+
+- `src/lib/ai/gemini.ts` wraps the Gemini Interactions API (`store: false`, JSON schema output). It returns null when there is no key or a call fails, so every AI feature has a non-AI fallback.
+- Default text model `gemini-3.8-flash` (free tier, checked 2026-12-30). Override with `GEMINI_TEXT_MODEL`.
+- Every call is logged in `ai_calls` for the Settings count and, later, the daily image cap.
+- AI output is validated line by line before use (`src/lib/food/validate-haul.ts`).

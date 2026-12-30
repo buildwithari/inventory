@@ -1,11 +1,55 @@
+import Link from "next/link";
+import { ItemRow } from "@/components/food/item-row";
+import { LOCATION_LABEL, LocationFilter } from "@/components/food/location-filter";
 import { SectionHeader } from "@/components/section-header";
+import { requireUser } from "@/lib/auth";
+import { listItems } from "@/lib/food/data";
+import { sortForList, totalQty } from "@/lib/food/stock";
+import { LOCATIONS, type Location } from "@/lib/food/types";
+import { getToday } from "@/lib/today";
 
-export default function FridgePage() {
+export default async function FridgePage({ searchParams }: PageProps<"/fridge">) {
+  const { where } = await searchParams;
+  const current = LOCATIONS.includes(where as Location) ? (where as Location) : null;
+
+  const { supabase } = await requireUser();
+  const [items, today] = await Promise.all([listItems(supabase), getToday()]);
+
+  const inStock = items.filter((i) => totalQty(i) > 0);
+  const counts = Object.fromEntries(LOCATIONS.map((l) => [l, inStock.filter((i) => i.location === l).length])) as Record<Location, number>;
+  const shown = sortForList(current ? items.filter((i) => i.location === current) : items, today);
+  const groups = current ? [current] : LOCATIONS;
+
   return (
     <>
       <SectionHeader title="Fridge" pattern="green" />
-      <main className="mx-auto w-full max-w-3xl flex-1 p-4">
-        <p>Your food inventory will live here.</p>
+      <main className="mx-auto w-full max-w-3xl flex-1 space-y-4 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <LocationFilter current={current} counts={counts} />
+          <div className="flex gap-2">
+            <Link href="/fridge/haul" className="btn">+ Add to inventory</Link>
+            <Link href="/fridge/new" className="btn btn-outline">One item</Link>
+          </div>
+        </div>
+
+        {items.length === 0 && <p className="paper p-6 text-center">Nothing here yet. Add your first food to get started.</p>}
+
+        {groups.map((loc) => {
+          const list = shown.filter((i) => i.location === loc);
+          if (!list.length) return current ? <p key={loc}>Nothing in the {loc}.</p> : null;
+          return (
+            <section key={loc}>
+              {!current && <h2 className="border-b-2 border-sage pb-1 text-lg font-semibold">{LOCATION_LABEL[loc]}</h2>}
+              <ul className="divide-y divide-sage/50">
+                {list.map((item) => (
+                  <li key={item.id}>
+                    <ItemRow item={item} today={today} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          );
+        })}
       </main>
     </>
   );

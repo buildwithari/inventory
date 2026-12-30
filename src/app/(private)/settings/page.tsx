@@ -1,4 +1,6 @@
 import { SectionHeader } from "@/components/section-header";
+import { aiAvailable, TEXT_MODEL } from "@/lib/ai/gemini";
+import { aiCallCounts } from "@/lib/ai/usage";
 import { requireUser } from "@/lib/auth";
 import { getSettings } from "@/lib/settings";
 import { signOut } from "./actions";
@@ -7,6 +9,7 @@ import { FoodProfileForm } from "./food-profile-form";
 export default async function SettingsPage() {
   const { supabase, userId, email } = await requireUser();
   const settings = await getSettings(supabase, userId);
+  const { day, month } = await aiCallCounts(supabase);
 
   return (
     <>
@@ -27,6 +30,15 @@ export default async function SettingsPage() {
             cuisines={settings.cuisines}
             updatedAt={settings.updated_at}
           />
+        </section>
+        <section className="space-y-1">
+          <h2 className="text-xl font-semibold">AI</h2>
+          {aiAvailable() ? (
+            <p>On, using {TEXT_MODEL}.</p>
+          ) : (
+            <p>Off. Add a Gemini key to turn it on (see the README). Everything still works without it.</p>
+          )}
+          <p>AI calls: {day} in the last day, {month} in the last 30 days.</p>
         </section>
       </main>
     </>
