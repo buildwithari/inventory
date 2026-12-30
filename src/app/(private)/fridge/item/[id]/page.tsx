@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { QuickActions } from "@/components/food/quick-actions";
 import { SectionHeader } from "@/components/section-header";
 import { requireUser } from "@/lib/auth";
 import { getItem } from "@/lib/food/data";
@@ -38,6 +39,11 @@ export default async function ItemPage({ params, searchParams }: PageProps<"/fri
               </ul>
             </>
           )}
+        </section>
+
+        <section className="space-y-3">
+          <h2 className="text-xl font-semibold">Fix, use or throw out</h2>
+          <QuickActions itemId={item.id} name={item.name} measure={item.measure} unit={item.unit} total={total} />
         </section>
 
         <section className="space-y-3">
