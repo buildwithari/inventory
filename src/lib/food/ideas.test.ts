@@ -23,6 +23,13 @@ describe("cleanIdeas", () => {
     expect(out.map((d) => d.name)).toEqual(["Paneer bhurji"]);
     expect(out[0].ingredients[0]).toEqual({ name: "Paneer", amount: 1, unit: "cups", optional: false });
   });
+  it("drops ideas needing an appliance the cook doesn't have", () => {
+    const out = cleanIdeas({ ideas: [
+      idea("Air fried bhindi", ["Bhindi"], { steps: ["Air fry for 12 minutes."] }),
+      idea("Bhindi masala", ["Bhindi"], { steps: ["Fry in a kadai."] }),
+    ] }, { ...PREFS, appliances: ["stove"] });
+    expect(out.map((d) => d.name)).toEqual(["Bhindi masala"]);
+  });
   it("returns nothing for junk", () => {
     expect(cleanIdeas(null, PREFS)).toEqual([]);
     expect(cleanIdeas({ ideas: "no" }, PREFS)).toEqual([]);

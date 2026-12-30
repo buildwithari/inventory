@@ -22,7 +22,7 @@ export async function generateIdeas(cuisines: string[]): Promise<{ ok: boolean; 
     supabase.from("recipes").select("id, name, is_new, image_path"),
   ]);
   const saved = (all ?? []).filter((r) => !r.is_new);
-  const prefs = { neverFoods: settings.never_foods, dislikes: settings.dislikes, existing: saved.map((r) => String(r.name)) };
+  const prefs = { neverFoods: settings.never_foods, dislikes: settings.dislikes, existing: saved.map((r) => String(r.name)), appliances: settings.appliances };
 
   const raw = await generateJson(supabase, "recipe_ideas", {
     system: IDEAS_SYSTEM,

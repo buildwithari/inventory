@@ -27,7 +27,7 @@ export default async function SuggestPage() {
         <SwipeDeck
           recipes={recipes}
           items={items}
-          profile={{ never_foods: settings.never_foods, dislikes: settings.dislikes, cuisines: settings.cuisines }}
+          profile={{ never_foods: settings.never_foods, dislikes: settings.dislikes, cuisines: settings.cuisines, appliances: settings.appliances }}
           startMeal={defaultMeal(hour)}
           today={today}
           images={images}

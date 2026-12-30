@@ -132,3 +132,9 @@ Private Supabase Storage bucket. Images are resized in the browser before upload
 - `src/lib/food/ideas.ts`: Claude gets the in-stock list (with "use soon" marks), the chosen cuisines, never foods, dislikes and existing dish names, and returns 6 dishes as structured JSON. Code then drops any idea with a never food (in its name or any ingredient), a dislike in its name, a repeat of a saved dish, or a broken shape.
 - Ideas are stored as recipes with `is_new = true`, kept out of the recipe list, swipe suggestions and shopping rules. Cooking one (`cook_recipe` sets `is_new = false`) saves it to the recipes automatically. Asking for new ideas replaces the uncooked ones.
 - The **Ideas** tab asks for cuisines every time (nothing preselected; the profile's cuisines are listed first, plus common ones and a free-text box). **Get ideas** calls Claude at medium effort (about 30 s) and shows the ideas as **New** cards. An idea's recipe page says "Cook it and it's saved to your recipes".
+
+## Kitchen appliances (user request, 2026-12-30)
+
+- `settings.appliances` (migration 0007, default stove, pressure cooker, mixer grinder), chosen in Settings.
+- What a recipe needs is read from its name and steps (`src/lib/food/appliances.ts`): "air fry", "bake"/"preheat"/"oven", "microwave", "pressure cook"/"whistles", "blend"/"grind"/"purée", and so on. Pan words like "toast the jeera" or "dry roast" don't count. A blender and a mixer grinder stand in for each other. No tagging needed, and pasted or AI recipes are covered too.
+- Swipe suggestions and AI ideas leave out dishes needing an appliance the cook lacks (ideas: in the prompt and checked in code). The recipe page shows a note instead of hiding the dish.

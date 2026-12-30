@@ -1,3 +1,4 @@
+import { appliancesNeeded, missingAppliances } from "./appliances";
 import { daysBetween } from "./dates";
 import { readiness, type MealType, type Readiness, type Recipe } from "./recipe";
 import { neverFoodsIn } from "./recipe-input";
@@ -12,7 +13,7 @@ export function defaultMeal(hour: number): MealType {
   return "dinner";
 }
 
-export type Profile = { never_foods: string[]; dislikes: string[]; cuisines: string[] };
+export type Profile = { never_foods: string[]; dislikes: string[]; cuisines: string[]; appliances?: string[] };
 export type Suggestion = { recipe: Recipe; readiness: Readiness; useSoon: string[]; score: number };
 
 // Matches a word as a whole word ("salad" in "Green salad", not in "Saladin").
@@ -22,7 +23,8 @@ const hasWord = (text: string, word: string) => {
   return new RegExp(`(^|[^a-z])${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(s|es)?([^a-z]|$)`).test(text.toLowerCase());
 };
 
-// Dishes for this meal, best first. Never foods are left out completely; dislikes go last.
+// Dishes for this meal, best first. Never foods and dishes needing an appliance the cook
+// doesn't have are left out completely; dislikes go last.
 // Favoured: dishes using ingredients close to their use-by, then dishes not cooked for a while.
 // "Not now" swipes don't change any of this, so every dish keeps coming round.
 export function suggest(
@@ -36,6 +38,7 @@ export function suggest(
     if (recipe.meal_types.length && !recipe.meal_types.includes(opts.meal)) continue;
     if (opts.under30 && !(recipe.minutes != null && recipe.minutes <= 30)) continue;
     if (neverFoodsIn(recipe.recipe_ingredients.map((i) => i.name), profile.never_foods).length) continue;
+    if (profile.appliances && missingAppliances(appliancesNeeded(recipe), profile.appliances).length) continue;
 
     const r = readiness(recipe, items, recipe.base_servings);
     let urgency = 0;

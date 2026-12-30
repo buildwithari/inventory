@@ -6,6 +6,7 @@ export type Settings = {
   never_foods: string[];
   dislikes: string[];
   cuisines: string[];
+  appliances: string[];
   outfit_mode: "fem" | "masc";
   city: string | null;
   reminder_time: string;
