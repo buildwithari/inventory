@@ -26,3 +26,18 @@ export function relativeDay(date: string, today: string): string {
   if (n === -1) return "yesterday";
   return n > 0 ? `in ${n} days` : `${-n} days ago`;
 }
+
+// "15 Jan"
+export function shortDate(date: string): string {
+  return new Date(date + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+}
+
+export function describeUseBy(useBy: string, today: string): string {
+  const n = daysBetween(today, useBy);
+  if (n < -1) return `Use-by was ${-n} days ago`;
+  if (n === -1) return "Use-by was yesterday";
+  if (n === 0) return "Use today";
+  if (n === 1) return "Use by tomorrow";
+  if (n <= 7) return `Use within ${n} days`;
+  return `Use by ${shortDate(useBy)}`;
+}
