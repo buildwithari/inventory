@@ -46,3 +46,9 @@ Every table has `id uuid`, `user_id uuid default auth.uid()`, `created_at`, `upd
 ### Images
 
 Private Supabase Storage bucket. Images are resized in the browser before upload and served through short-lived signed URLs.
+
+## Theme
+
+- Fonts: Pacifico (script, titles only) and Lora (serif, everything else).
+- Contrast checked: olive on cream 6.5, cherry on cream 5.6, olive on blush 4.8. Olive or cream on rose and sage is under 3, so rose and sage are used only for decoration and gingham, never behind text.
+- Buttons are olive with cream text (6.5).

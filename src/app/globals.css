@@ -1,0 +1,90 @@
+@import "tailwindcss";
+
+:root {
+  --cream: #fbf5e9;
+  --rose: #d98c9a;
+  --blush: #f4c9ce;
+  --sage: #8fa98a;
+  --olive: #4f5d3a;
+  --cherry: #a93f45;
+  --butter: #f3e1a0;
+  --mint: #b9dccb;
+}
+
+@theme inline {
+  --color-cream: var(--cream);
+  --color-rose: var(--rose);
+  --color-blush: var(--blush);
+  --color-sage: var(--sage);
+  --color-olive: var(--olive);
+  --color-cherry: var(--cherry);
+  --color-butter: var(--butter);
+  --color-mint: var(--mint);
+  --font-serif: var(--font-body);
+  --font-script: var(--font-title);
+}
+
+body {
+  background: var(--cream);
+  color: var(--olive);
+  font-family: var(--font-body), Georgia, serif;
+}
+
+/* Gingham: two half-transparent stripes crossing. Set --check to the colour. */
+.gingham {
+  --check: var(--sage);
+  background-color: var(--cream);
+  background-image:
+    linear-gradient(90deg, color-mix(in srgb, var(--check) 45%, transparent) 50%, transparent 50%),
+    linear-gradient(color-mix(in srgb, var(--check) 45%, transparent) 50%, transparent 50%);
+  background-size: 28px 28px;
+}
+.gingham-green { --check: var(--sage); }
+.gingham-pink { --check: var(--rose); }
+.gingham-butter { --check: #e6c65c; }
+
+/* A plain cream panel so text never sits on gingham. */
+.paper {
+  background: var(--cream);
+  border-radius: 1rem;
+  box-shadow: 0 2px 0 rgb(79 93 58 / 0.15);
+}
+
+.title-script {
+  font-family: var(--font-title), cursive;
+  font-weight: 400;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.5rem 1.1rem;
+  border-radius: 999px;
+  background: var(--olive);
+  color: var(--cream);
+  font-family: var(--font-body), Georgia, serif;
+  font-weight: 600;
+}
+.btn:hover { filter: brightness(1.1); }
+.btn-outline {
+  background: var(--cream);
+  color: var(--olive);
+  border: 2px solid var(--olive);
+}
+
+@keyframes bounce-tap {
+  0%, 100% { transform: rotate(var(--tilt, 0deg)) scale(1); }
+  40% { transform: rotate(var(--tilt, 0deg)) scale(0.92); }
+  70% { transform: rotate(var(--tilt, 0deg)) scale(1.06); }
+}
+.sticker {
+  transform: rotate(var(--tilt, 0deg));
+  transition: transform 150ms;
+}
+.sticker:active { animation: bounce-tap 350ms ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .sticker:active { animation: none; }
+}
