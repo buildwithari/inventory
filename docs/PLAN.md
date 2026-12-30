@@ -46,3 +46,14 @@ Every table has `id uuid`, `user_id uuid default auth.uid()`, `created_at`, `upd
 ### Images
 
 Private Supabase Storage bucket. Images are resized in the browser before upload and served through short-lived signed URLs.
+
+## Theme
+
+- Fonts: Pacifico (script, titles only) and Lora (serif, everything else).
+- Contrast checked: olive on cream 6.5, cherry on cream 5.6, olive on blush 4.8. Olive or cream on rose and sage is under 3, so rose and sage are used only for decoration and gingham, never behind text.
+- Buttons are olive with cream text (6.5).
+
+## Auth
+
+- `src/proxy.ts` refreshes the Supabase session on every request, sends signed-out visitors to `/login` (401 for `/api/*`), and signs out any email that is not `ALLOWED_EMAIL`.
+- `requireUser()` in `src/lib/auth.ts` checks again in server code. All private pages sit in the `src/app/(private)` route group, whose layout calls it.
