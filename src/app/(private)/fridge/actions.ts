@@ -6,7 +6,7 @@ import { requireUser } from "@/lib/auth";
 import { listItems } from "@/lib/food/data";
 import { findItem } from "@/lib/food/names";
 import { defaultUseBy, openedUseBy } from "@/lib/food/shelf-life";
-import { LOCATIONS, type Location } from "@/lib/food/types";
+import { LOCATIONS, type FoodItem, type Location } from "@/lib/food/types";
 import { normalizeUnit } from "@/lib/food/units";
 import { date, num, oneOf, text, type ActionResult } from "@/lib/form";
 import { getToday } from "@/lib/today";
@@ -211,4 +211,53 @@ export async function undoChange(group: string): Promise<StockResult> {
   if (error) return { ok: false, message: "Couldn't undo." };
   revalidatePath("/fridge", "layout");
   return { ok: true, message: "Undone." };
+}
+
+export type HaulLine = { name: string; qty: number; unit: string; measure: "count" | "level"; location: Location; useBy: string | null };
+
+// Save a reviewed haul. Every batch shares one group, so Undo takes back the whole haul.
+export async function saveHaul(lines: HaulLine[], boughtOn: string): Promise<StockResult & { saved?: number }> {
+  const { supabase } = await requireUser();
+  const today = await getToday();
+  const bought = /^\d{4}-\d{2}-\d{2}$/.test(boughtOn) ? boughtOn : today;
+  const clean = lines
+    .map((l) => ({ ...l, name: String(l.name ?? "").trim(), qty: Number(l.qty) }))
+    .filter((l) => l.name && Number.isFinite(l.qty) && l.qty > 0);
+  if (!clean.length) return { ok: false, message: "Nothing to save. Add at least one item with an amount." };
+
+  const items = await listItems(supabase);
+  const group = crypto.randomUUID();
+  const failed: string[] = [];
+
+  for (const line of clean) {
+    const measure = line.measure === "level" ? "level" : "count";
+    const location = LOCATIONS.includes(line.location) ? line.location : "fridge";
+    let item: { id: string; name: string; aliases: string[]; location: Location } | undefined = findItem(items, line.name);
+
+    if (!item) {
+      const { data, error } = await supabase
+        .from("food_items")
+        .insert({
+          name: line.name,
+          measure,
+          unit: measure === "level" ? "level" : (normalizeUnit(line.unit) ?? (line.unit.trim() || "pieces")),
+          location,
+        })
+        .select("id, name, aliases, location, measure, unit, min_qty, always_have, updated_at")
+        .single();
+      if (error || !data) { failed.push(line.name); continue; }
+      const created = { ...(data as FoodItem), batches: [] };
+      items.push(created); // so a repeat of the same name later in the haul adds to it
+      item = created;
+    }
+
+    const useBy = line.useBy && /^\d{4}-\d{2}-\d{2}$/.test(line.useBy) ? line.useBy : defaultUseBy(item.name, item.location, bought);
+    const { error } = await supabase.rpc("add_stock", { p_item: item.id, p_qty: line.qty, p_bought_on: bought, p_use_by: useBy, p_group: group });
+    if (error) failed.push(line.name);
+  }
+
+  revalidatePath("/fridge", "layout");
+  const saved = clean.length - failed.length;
+  if (failed.length) return { ok: saved > 0, message: `Saved ${saved}. Couldn't save: ${failed.join(", ")}.`, group: saved ? group : undefined, saved };
+  return { ok: true, message: `Saved ${saved} item${saved === 1 ? "" : "s"}.`, group, saved };
 }
