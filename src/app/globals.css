@@ -228,3 +228,55 @@ dialog.sheet[open]::backdrop { animation: fade-in 250ms ease-out; }
   to { opacity: 1; transform: none; }
 }
 .wave-in > span { display: inline-block; animation: wave-in 500ms var(--spring) both; animation-delay: calc(var(--i) * 28ms); }
+
+/* ---------- Happy moments ---------- */
+
+/* Recipe-card toast slides up with a tilt; its stamp thumps down. */
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(30px) rotate(calc(var(--tilt) * 4)); }
+  to { opacity: 1; transform: rotate(var(--tilt)); }
+}
+.toast { animation: toast-in 420ms var(--spring) both; transform: rotate(var(--tilt)); }
+
+@keyframes stamp {
+  0% { opacity: 0; transform: translateY(-50%) rotate(-28deg) scale(2.2); }
+  60% { opacity: 1; transform: translateY(-50%) rotate(-12deg) scale(0.92); }
+  100% { opacity: 1; transform: translateY(-50%) rotate(-12deg) scale(1); }
+}
+.stamp {
+  position: absolute;
+  right: 0.75rem;
+  top: 55%;
+  padding: 0.1rem 0.45rem;
+  border: 2.5px solid var(--cherry);
+  border-radius: 0.4rem;
+  color: var(--cherry);
+  font-family: var(--font-title), cursive;
+  font-size: 0.95rem;
+  opacity: 0.85;
+  animation: stamp 450ms var(--spring) 180ms both;
+}
+
+/* Confetti falls, sways and spins. */
+@keyframes fall {
+  0% { opacity: 0; transform: translateY(-10vh) translateX(0) rotate(0); }
+  10% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(105vh) translateX(var(--sway)) rotate(var(--spin)); }
+}
+.confetti {
+  position: absolute;
+  top: 0;
+  -webkit-text-stroke: 1px white;
+  paint-order: stroke fill;
+  animation: fall var(--fall-time) cubic-bezier(0.3, 0.5, 0.5, 1) var(--fall-delay) both;
+}
+
+/* "Use soon" gives a little wiggle every few seconds. */
+@keyframes nudge {
+  0%, 88%, 100% { transform: rotate(0); }
+  91% { transform: rotate(-8deg); }
+  94% { transform: rotate(7deg); }
+  97% { transform: rotate(-4deg); }
+}
+.nudge { display: inline-block; animation: nudge 4.5s ease-in-out infinite; animation-delay: var(--nudge-delay, 0s); }

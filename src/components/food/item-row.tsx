@@ -30,7 +30,7 @@ export function ItemRow({ item, today }: { item: ItemWithBatches; today: string 
           {f.map((flag) => (
             <span
               key={flag}
-              className={`rounded-full px-2 text-xs font-semibold ${flag === "out" ? "border border-olive" : "bg-cherry text-cream"}`}
+              className={`rounded-full px-2 text-xs font-semibold ${flag === "out" ? "border border-olive" : "bg-cherry text-cream"} ${flag === "use-soon" ? "nudge" : ""}`}
             >
               {FLAG_TEXT[flag]}
             </span>
