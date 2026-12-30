@@ -1,6 +1,6 @@
 import { PageTransition } from "@/components/page-transition";
 import { SectionHeader } from "@/components/section-header";
-import { aiAvailable, TEXT_MODEL } from "@/lib/ai/gemini";
+import { aiAvailable, TEXT_MODEL } from "@/lib/ai/claude";
 import { aiCallCounts } from "@/lib/ai/usage";
 import { requireUser } from "@/lib/auth";
 import { getSettings } from "@/lib/settings";
@@ -37,7 +37,7 @@ export default async function SettingsPage() {
           {aiAvailable() ? (
             <p>On, using {TEXT_MODEL}.</p>
           ) : (
-            <p>Off. Add a Gemini key to turn it on (see the README). Everything still works without it.</p>
+            <p>Off. Add a Claude API key to turn it on (see the README). Everything still works without it.</p>
           )}
           <p>AI calls: {day} in the last day, {month} in the last 30 days.</p>
         </section>

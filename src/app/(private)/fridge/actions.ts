@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { generateJson } from "@/lib/ai/gemini";
+import { generateJson } from "@/lib/ai/claude";
 import { requireUser } from "@/lib/auth";
 import { listItems } from "@/lib/food/data";
 import { findItem } from "@/lib/food/names";
