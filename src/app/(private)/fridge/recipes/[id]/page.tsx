@@ -27,7 +27,7 @@ export default async function RecipePage({ params, searchParams }: PageProps<"/f
         <RecipeView recipe={recipe} items={items} today={today} imageUrl={recipe.image_path ? urls[recipe.image_path] : null} />
         <div className="mx-auto mt-6 flex max-w-xl flex-wrap gap-3">
           <Link href={`/fridge/recipes/${id}/edit`} transitionTypes={["nav-forward"]} className="btn btn-outline">Edit recipe</Link>
-          <ChangePhoto recipeId={id} userId={userId} hasPhoto={!!recipe.image_path} />
+          <ChangePhoto recipeId={id} recipeName={recipe.name} userId={userId} hasPhoto={!!recipe.image_path} />
         </div>
       </main>
     </PageTransition>
