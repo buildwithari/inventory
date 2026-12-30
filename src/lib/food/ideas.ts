@@ -1,3 +1,4 @@
+import { applianceLabel, appliancesNeeded, missingAppliances } from "./appliances";
 import { neverFoodsIn, type RecipeDraft } from "./recipe-input";
 import { draftFromAI } from "./validate-recipe";
 import { formatQty } from "./quantity";
@@ -13,6 +14,7 @@ Rules:
 - Only cuisines from the list given. Everyday home food, not restaurant or party dishes.
 - Never use any ingredient on the "never" list, in any form (no stock, broth, mince or fat from it).
 - Avoid the dislikes.
+- Only use the kitchen appliances listed. If an appliance isn't listed, don't use it or mention it.
 - Do not suggest any dish in "already has".
 - amount is the number for the whole recipe for "servings" people (use 2). Leave amount out for "to taste".
 - unit is one of: pieces, cups, tbsp, tsp, pinches, cloves, inches, handfuls, sprigs, bunches, packets, g, kg, ml, litres.
@@ -48,7 +50,7 @@ export const IDEAS_SCHEMA = {
   required: ["ideas"],
 };
 
-export type IdeaInput = { items: ItemWithBatches[]; today: string; cuisines: string[]; neverFoods: string[]; dislikes: string[]; existing: string[] };
+export type IdeaInput = { items: ItemWithBatches[]; today: string; cuisines: string[]; neverFoods: string[]; dislikes: string[]; existing: string[]; appliances?: string[] };
 
 // The user message: what's in stock and the cook's preferences.
 export function ideasPrompt(p: IdeaInput): string {
@@ -63,6 +65,7 @@ export function ideasPrompt(p: IdeaInput): string {
     `Cuisines: ${p.cuisines.join(", ")}`,
     `Never: ${p.neverFoods.join(", ") || "none"}`,
     `Dislikes: ${p.dislikes.join(", ") || "none"}`,
+    ...(p.appliances ? [`Kitchen appliances: ${p.appliances.map(applianceLabel).join(", ") || "none"}`] : []),
     `Already has: ${p.existing.join(", ") || "none"}`,
     "In stock:",
     ...(stock.length ? stock : ["- (nothing yet)"]),
@@ -74,8 +77,9 @@ const word = (text: string, w: string) => {
   return !!t && new RegExp(`(^|[^a-z])${t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(s|es)?([^a-z]|$)`).test(text.toLowerCase());
 };
 
-// Check the AI's ideas in code: valid shape, no never foods, no dislikes, nothing already saved.
-export function cleanIdeas(raw: unknown, p: Pick<IdeaInput, "neverFoods" | "dislikes" | "existing">): RecipeDraft[] {
+// Check the AI's ideas in code: valid shape, no never foods, no dislikes, nothing already
+// saved, and no appliance the cook doesn't have.
+export function cleanIdeas(raw: unknown, p: Pick<IdeaInput, "neverFoods" | "dislikes" | "existing" | "appliances">): RecipeDraft[] {
   const list = raw && typeof raw === "object" && Array.isArray((raw as { ideas?: unknown }).ideas) ? (raw as { ideas: unknown[] }).ideas : [];
   const seen = new Set(p.existing.map((n) => n.trim().toLowerCase()));
   const out: RecipeDraft[] = [];
@@ -86,6 +90,7 @@ export function cleanIdeas(raw: unknown, p: Pick<IdeaInput, "neverFoods" | "disl
     if (seen.has(key)) continue;
     if (neverFoodsIn([d.name, ...d.ingredients.map((i) => i.name)], p.neverFoods).length) continue;
     if (p.dislikes.some((x) => word(d.name, x))) continue;
+    if (p.appliances && missingAppliances(appliancesNeeded(d), p.appliances).length) continue;
     seen.add(key);
     out.push(d);
   }

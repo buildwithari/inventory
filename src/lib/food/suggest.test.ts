@@ -47,6 +47,13 @@ describe("suggest", () => {
     expect(names(suggest(recipes, items, PROFILE, { meal: "dinner", under30: true, today: TODAY }))).not.toContain("Dal makhani");
   });
 
+  it("leaves out dishes needing an appliance the cook doesn't have", () => {
+    const airFried = recipe("Air fryer paneer tikka", [ing("Paneer", 0.5, "packets")], { steps: ["Air fry at 180C for 12 minutes."] });
+    const pan = recipe("Paneer tikka", [ing("Paneer", 0.5, "packets")], { steps: ["Cook on a tawa."] });
+    const kitchen = { ...PROFILE, appliances: ["stove", "pressure cooker"] };
+    expect(names(suggest([airFried, pan], items, kitchen, { meal: "dinner", under30: false, today: TODAY }))).toEqual(["Paneer tikka"]);
+  });
+
   it("never suggests anything with a never food, in any ingredient", () => {
     const sneaky = recipe("Mixed fried rice", [ing("Rice", 75, "g"), ing("Minced beef", 100, "g")]);
     expect(names(suggest([sneaky], items, PROFILE, { meal: "dinner", under30: false, today: TODAY }))).toEqual([]);

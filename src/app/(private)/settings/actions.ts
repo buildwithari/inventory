@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { APPLIANCE_KEYS } from "@/lib/food/appliances";
 import { requireUser } from "@/lib/auth";
 import { parseList } from "@/lib/settings";
 import { createClient } from "@/lib/supabase/server";
@@ -25,6 +26,7 @@ export async function saveFoodProfile(_prev: SaveState, form: FormData): Promise
       never_foods: parseList(form.get("never_foods")).map((s) => s.toLowerCase()),
       dislikes: parseList(form.get("dislikes")),
       cuisines: parseList(form.get("cuisines")),
+      appliances: form.getAll("appliances").map(String).filter((a) => APPLIANCE_KEYS.includes(a)),
     })
     .eq("user_id", userId)
     .eq("updated_at", seen)

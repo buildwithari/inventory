@@ -24,11 +24,12 @@ export default async function SettingsPage() {
           </form>
         </section>
         <section className="space-y-3">
-          <h2 className="text-xl font-semibold">Food profile</h2>
+          <h2 className="text-xl font-semibold">Food profile and kitchen</h2>
           <FoodProfileForm
             neverFoods={settings.never_foods}
             dislikes={settings.dislikes}
             cuisines={settings.cuisines}
+            appliances={settings.appliances ?? []}
             updatedAt={settings.updated_at}
           />
         </section>
