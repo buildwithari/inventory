@@ -30,13 +30,18 @@ export async function generateImage(
   supabase: SupabaseClient,
   kind: string,
   prompt: string,
+  opts: { image?: { data: string; mimeType: string }; aspectRatio?: "1:1" | "3:4" | "4:3" } = {},
 ): Promise<{ bytes: Buffer; type: string } | null> {
   if (!imagesAvailable()) return null;
   try {
     const res = await ai().models.generateContent({
       model: IMAGE_MODEL,
-      contents: prompt,
-      config: { responseModalities: ["IMAGE"], imageConfig: { aspectRatio: "4:3", imageSize: "1K" }, abortSignal: AbortSignal.timeout(60_000) },
+      contents: opts.image ? [{ inlineData: opts.image }, { text: prompt }] : prompt,
+      config: {
+        responseModalities: ["IMAGE"],
+        imageConfig: { aspectRatio: opts.aspectRatio ?? "4:3", imageSize: "1K" },
+        abortSignal: AbortSignal.timeout(60_000),
+      },
     });
     const part = res.candidates?.[0]?.content?.parts?.find((p) => p.inlineData?.data);
     const data = part?.inlineData?.data;
@@ -61,3 +66,11 @@ export function dishPrompt(name: string, ingredients: string[], cuisine: string)
     "No text, labels, hands or people.",
   ].filter(Boolean).join(" ");
 }
+
+// Clothing: the same item as a clean product photo. Exact colours and details matter more than looks.
+export const CLEAN_CLOTHING_PROMPT = [
+  "Turn this photo into a clean product photo of the single clothing item in it, laid flat and neatly smoothed, seen from straight above.",
+  "Keep the exact colours, pattern, print, embroidery, fabric texture, neckline, sleeves and length. Don't add or remove details.",
+  "Plain warm off-white background, soft even light, a faint natural shadow.",
+  "No people, hands, hangers, mannequins, tags, text or other objects.",
+].join(" ");

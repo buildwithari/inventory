@@ -31,7 +31,14 @@ function strict(schema: unknown): unknown {
 export async function generateJson(
   supabase: SupabaseClient,
   kind: string,
-  opts: { system: string; input: string; schema: object; timeoutMs?: number; effort?: "low" | "medium" | "high" },
+  opts: {
+    system: string;
+    input: string;
+    schema: object;
+    timeoutMs?: number;
+    effort?: "low" | "medium" | "high";
+    image?: { data: string; mediaType: "image/jpeg" | "image/png" | "image/webp" }; // base64, shown before the text
+  },
 ): Promise<unknown | null> {
   if (!aiAvailable()) return null;
   try {
@@ -40,7 +47,14 @@ export async function generateJson(
         model: TEXT_MODEL,
         max_tokens: 16000,
         system: opts.system,
-        messages: [{ role: "user", content: opts.input }],
+        messages: [
+          {
+            role: "user",
+            content: opts.image
+              ? [{ type: "image", source: { type: "base64", media_type: opts.image.mediaType, data: opts.image.data } }, { type: "text", text: opts.input }]
+              : opts.input,
+          },
+        ],
         output_config: { effort: opts.effort ?? "low", format: { type: "json_schema", schema: strict(opts.schema) as Record<string, unknown> } },
         // If a request is declined, the API retries it on a suitable model in the same call.
         betas: ["server-side-fallback-2026-07-01"],
