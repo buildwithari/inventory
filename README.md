@@ -33,3 +33,19 @@ The SQL files in `supabase/migrations/` create the tables. Run them in order:
 2. Paste the contents of each file, oldest first, and click **Run**.
 
 Each new stage adds a file. Run only the new ones.
+
+## Deploy to Vercel
+
+1. Sign in at https://vercel.com with GitHub and click **Add New → Project**. Import this repo.
+2. Under **Environment Variables**, add the three values from `.env.local`.
+3. Click **Deploy**. Note the URL, such as `https://inventory-xyz.vercel.app`.
+4. In Supabase **Authentication → URL Configuration**, set the Site URL to that URL and add `https://<your-url>/auth/callback` to Redirect URLs.
+5. In the Google OAuth consent screen, you can stay in **Testing** mode, since you are the only user.
+
+Vercel redeploys on every push to `main`, and makes a preview for every PR.
+
+## Install on your phone
+
+- **Android (Chrome):** open the app URL, sign in, tap **⋮ → Add to Home screen → Install**.
+- **iPhone (Safari):** open the app URL, sign in, tap **Share → Add to Home Screen**. Notifications on iPhone only work from the installed app (iOS 16.4 or newer).
+- **Mac:** in Chrome, use the install icon in the address bar. In Safari, use **File → Add to Dock**.
