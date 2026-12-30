@@ -1,3 +1,4 @@
+import { PageTransition } from "@/components/page-transition";
 import Link from "next/link";
 import { ItemRow } from "@/components/food/item-row";
 import { LOCATION_LABEL, LocationFilter } from "@/components/food/location-filter";
@@ -21,14 +22,14 @@ export default async function FridgePage({ searchParams }: PageProps<"/fridge">)
   const groups = current ? [current] : LOCATIONS;
 
   return (
-    <>
+    <PageTransition>
       <SectionHeader title="Fridge" pattern="green" />
       <main className="mx-auto w-full max-w-3xl flex-1 space-y-4 p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <LocationFilter current={current} counts={counts} />
           <div className="flex gap-2">
-            <Link href="/fridge/haul" className="btn">+ Add to inventory</Link>
-            <Link href="/fridge/new" className="btn btn-outline">One item</Link>
+            <Link href="/fridge/haul" transitionTypes={["nav-forward"]} className="btn">+ Add to inventory</Link>
+            <Link href="/fridge/new" transitionTypes={["nav-forward"]} className="btn btn-outline">One item</Link>
           </div>
         </div>
 
@@ -41,8 +42,8 @@ export default async function FridgePage({ searchParams }: PageProps<"/fridge">)
             <section key={loc}>
               {!current && <h2 className="border-b-2 border-sage pb-1 text-lg font-semibold">{LOCATION_LABEL[loc]}</h2>}
               <ul className="divide-y divide-sage/50">
-                {list.map((item) => (
-                  <li key={item.id}>
+                {list.map((item, i) => (
+                  <li key={item.id} className="rise" style={{ "--i": i } as React.CSSProperties}>
                     <ItemRow item={item} today={today} />
                   </li>
                 ))}
@@ -51,6 +52,6 @@ export default async function FridgePage({ searchParams }: PageProps<"/fridge">)
           );
         })}
       </main>
-    </>
+    </PageTransition>
   );
 }

@@ -88,3 +88,82 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .sticker:active { animation: none; }
 }
+
+/* ---------- Motion ---------- */
+
+:root {
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1); /* overshoots a little, like a spring */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Buttons squish when pressed and spring back. */
+.btn {
+  transition: transform 220ms var(--spring), filter 150ms, box-shadow 150ms;
+  box-shadow: 0 3px 0 rgb(79 93 58 / 0.25);
+}
+.btn:active:not(:disabled) {
+  transform: scale(0.94) translateY(2px);
+  box-shadow: 0 1px 0 rgb(79 93 58 / 0.25);
+  transition-duration: 80ms;
+}
+.btn:disabled { opacity: 0.6; }
+
+/* Pills pop when chosen. */
+@keyframes pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.12) rotate(-2deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+input:checked + .pill { animation: pop 320ms var(--spring); }
+.pill { transition: background-color 150ms, color 150ms; }
+
+/* List rows float up one after another. Set --i to the row number. */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+.rise {
+  animation: rise 420ms var(--ease-out) both;
+  animation-delay: calc(min(var(--i, 0), 12) * 35ms);
+}
+
+/* Bottom sheet springs up; the backdrop fades in. */
+@keyframes sheet-up {
+  from { transform: translateY(100%); }
+  to { transform: none; }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+dialog.sheet[open] { animation: sheet-up 380ms var(--spring); }
+dialog.sheet[open]::backdrop { animation: fade-in 250ms ease-out; }
+
+/* Page slides (React ViewTransition, see page-transition.tsx). */
+@keyframes vt-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes vt-slide { from { translate: var(--slide-offset); } to { translate: 0; } }
+::view-transition-old(.nav-forward) {
+  --slide-offset: -60px;
+  animation: 150ms ease-in both vt-fade reverse, 380ms var(--ease-out) both vt-slide reverse;
+}
+::view-transition-new(.nav-forward) {
+  --slide-offset: 60px;
+  animation: 220ms ease-out 120ms both vt-fade, 380ms var(--ease-out) both vt-slide;
+}
+::view-transition-old(.nav-back) {
+  --slide-offset: 60px;
+  animation: 150ms ease-in both vt-fade reverse, 380ms var(--ease-out) both vt-slide reverse;
+}
+::view-transition-new(.nav-back) {
+  --slide-offset: -60px;
+  animation: 220ms ease-out 120ms both vt-fade, 380ms var(--ease-out) both vt-slide;
+}
+
+/* Calm version for anyone who asks their device for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after, ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+  }
+}

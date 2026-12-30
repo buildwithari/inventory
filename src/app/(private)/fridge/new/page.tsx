@@ -1,3 +1,4 @@
+import { PageTransition } from "@/components/page-transition";
 import { SectionHeader } from "@/components/section-header";
 import { requireUser } from "@/lib/auth";
 import { listItems } from "@/lib/food/data";
@@ -9,11 +10,11 @@ export default async function NewItemPage() {
   const [items, today] = await Promise.all([listItems(supabase), getToday()]);
 
   return (
-    <>
+    <PageTransition>
       <SectionHeader title="Add food" pattern="green" back={{ href: "/fridge", label: "Fridge" }} />
       <main className="mx-auto w-full max-w-xl flex-1 p-4">
         <AddItemForm today={today} existing={items.map((i) => ({ name: i.name, aliases: i.aliases }))} />
       </main>
-    </>
+    </PageTransition>
   );
 }

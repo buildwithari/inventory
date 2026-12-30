@@ -21,7 +21,7 @@ export function QuickSheet({ children, ...item }: Props) {
       </button>
       <dialog
         ref={ref}
-        className="m-auto mb-0 w-full max-w-lg rounded-t-2xl bg-cream p-0 text-olive backdrop:bg-olive/40 sm:mb-auto sm:rounded-2xl"
+        className="sheet m-auto mb-0 w-full max-w-lg rounded-t-2xl bg-cream p-0 text-olive backdrop:bg-olive/40 sm:mb-auto sm:rounded-2xl"
         onClick={(e) => e.target === ref.current && ref.current?.close()}
       >
         <div className="gingham gingham-green h-3" />

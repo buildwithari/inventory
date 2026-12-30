@@ -78,3 +78,9 @@ Private Supabase Storage bucket. Images are resized in the browser before upload
 - Default text model `gemini-3.8-flash` (free tier, checked 2026-12-30). Override with `GEMINI_TEXT_MODEL`.
 - Every call is logged in `ai_calls` for the Settings count and, later, the daily image cap.
 - AI output is validated line by line before use (`src/lib/food/validate-haul.ts`).
+
+## Motion and whimsy
+
+- Page slides use React's `<ViewTransition>` (`src/components/page-transition.tsx`). Every page is wrapped in it, and links set `transitionTypes` to `nav-forward` or `nav-back`.
+- Shared motion lives in `globals.css`: spring easing, button squish, pill pop, `.rise` stagger (set `--i`), bottom-sheet spring.
+- `prefers-reduced-motion` turns every animation into an instant change.

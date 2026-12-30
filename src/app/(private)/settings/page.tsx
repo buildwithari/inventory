@@ -1,3 +1,4 @@
+import { PageTransition } from "@/components/page-transition";
 import { SectionHeader } from "@/components/section-header";
 import { aiAvailable, TEXT_MODEL } from "@/lib/ai/gemini";
 import { aiCallCounts } from "@/lib/ai/usage";
@@ -12,7 +13,7 @@ export default async function SettingsPage() {
   const { day, month } = await aiCallCounts(supabase);
 
   return (
-    <>
+    <PageTransition>
       <SectionHeader title="Settings" pattern="green" />
       <main className="mx-auto w-full max-w-3xl flex-1 space-y-8 p-4">
         <section className="space-y-1">
@@ -41,6 +42,6 @@ export default async function SettingsPage() {
           <p>AI calls: {day} in the last day, {month} in the last 30 days.</p>
         </section>
       </main>
-    </>
+    </PageTransition>
   );
 }

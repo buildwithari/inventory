@@ -39,7 +39,7 @@ export function Pills<T extends string | number>({
               onChange={() => onChange?.(o.value)}
               className="peer sr-only"
             />
-            <span className="inline-block min-h-[44px] rounded-full border-2 border-olive px-4 py-2 font-semibold peer-checked:bg-olive peer-checked:text-cream peer-focus-visible:ring-2 peer-focus-visible:ring-cherry">
+            <span className="pill inline-block min-h-[44px] rounded-full border-2 border-olive px-4 py-2 font-semibold peer-checked:bg-olive peer-checked:text-cream peer-focus-visible:ring-2 peer-focus-visible:ring-cherry">
               {o.label}
             </span>
           </label>

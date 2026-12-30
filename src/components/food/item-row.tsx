@@ -15,7 +15,7 @@ export function ItemRow({ item, today }: { item: ItemWithBatches; today: string 
 
   return (
     <div className={`flex items-center justify-between gap-3 py-2 ${out ? "opacity-60" : ""}`}>
-      <Link href={`/fridge/item/${item.id}`} className="min-w-0 flex-1 py-1">
+      <Link href={`/fridge/item/${item.id}`} transitionTypes={["nav-forward"]} className="min-w-0 flex-1 py-1">
         <p className="truncate font-semibold">
           {item.name}
           {item.always_have && <span className="ml-2 text-sm font-normal" title="Always have">★</span>}
