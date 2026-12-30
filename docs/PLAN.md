@@ -109,3 +109,9 @@ Private Supabase Storage bucket. Images are resized in the browser before upload
 - The list page is a notepad (`fridge/shopping`). Typing "eggs, 1 kg onions, soap" adds lines (rule-based parser; no amount is stored unless one was typed).
 - Ticked lines show **Bought** (editable amount) and **Not for the pantry** (for non-food). **Put away** adds the food to the pantry as one Undo group (`addToPantry`, shared with the haul page) and clears the ticked lines; Undo restores both. Full/Half/Low items go in as Full.
 - Offline use is stage 7.
+
+## Swipe suggestions (stage 4)
+
+- `src/lib/food/suggest.ts` ranks dishes for a meal: ingredients nearest their use-by first, then ready-to-cook, then preferred cuisine, then dishes not cooked for a while (never cooked counts as 60 days). Dislikes (matched as whole words in the dish name) go last. Never foods (in any ingredient) are left out entirely.
+- A recipe with no meal types shows for every meal. **Under 30 minutes** leaves out recipes with no time set.
+- The meal is preselected by local time: breakfast before 11, lunch before 4 pm, snack before 6 pm, then dinner.
