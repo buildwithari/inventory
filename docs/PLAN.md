@@ -57,3 +57,11 @@ Private Supabase Storage bucket. Images are resized in the browser before upload
 
 - `src/proxy.ts` refreshes the Supabase session on every request, sends signed-out visitors to `/login` (401 for `/api/*`), and signs out any email that is not `ALLOWED_EMAIL`.
 - `requireUser()` in `src/lib/auth.ts` checks again in server code. All private pages sit in the `src/app/(private)` route group, whose layout calls it.
+
+## Food inventory (stage 2)
+
+- Item names are unique, ignoring case. Aliases (curd / yogurt) are matched in app code.
+- Level items (spices, oil) store Full / Half / Low as 1 / 0.5 / 0.25, so all stock math is the same.
+- Batches are used oldest-bought first, as the spec says. Empty batches stay at 0 so Undo can refill them.
+- Stock only changes through `add_stock`, `consume_stock`, `set_stock` and `undo_group` (SQL functions). They are atomic, use relative updates, and log every change in `inventory_events`.
+- `npm run test:db` runs migrations and SQL tests against a throwaway local Postgres.
