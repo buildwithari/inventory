@@ -1,4 +1,4 @@
-import { useByText } from "@/lib/food/dates";
+import { describeUseBy } from "@/lib/food/dates";
 import { formatQty } from "@/lib/food/quantity";
 import { flags, nextUseBy, totalQty } from "@/lib/food/stock";
 import type { ItemWithBatches } from "@/lib/food/types";
@@ -18,7 +18,7 @@ export function ItemRow({ item, today }: { item: ItemWithBatches; today: string 
           {item.always_have && <span className="ml-2 text-sm font-normal" title="Always have">★</span>}
         </p>
         <p className="text-sm">
-          {useBy && !out ? useByText(useBy, today) : "\u00a0"}
+          {useBy && !out ? describeUseBy(useBy, today) : "\u00a0"}
         </p>
       </div>
       <div className="flex shrink-0 flex-col items-end gap-1">
