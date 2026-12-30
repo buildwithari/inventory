@@ -3,20 +3,23 @@
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
-import { findStockPhotos, pickStockPhoto, setRecipePhoto } from "@/app/(private)/fridge/recipes/actions";
+import { findStockPhotos, makeDishPicture, pickStockPhoto, setRecipePhoto } from "@/app/(private)/fridge/recipes/actions";
 import type { StockPhoto } from "@/lib/stock-photos";
 import { useToast } from "@/components/toaster";
 import { resizeImage } from "@/lib/resize-image";
 import { createClient } from "@/lib/supabase/client";
 
-// "Change photo": upload your own, pick a free stock photo, or go back to the drawing.
-export function ChangePhoto({ recipeId, recipeName, userId, hasPhoto }: { recipeId: string; recipeName: string; userId: string; hasPhoto: boolean }) {
+// "Change photo": upload your own, pick a free stock photo, make an AI picture, or go back to the drawing.
+type Props = { recipeId: string; recipeName: string; userId: string; hasPhoto: boolean; aiPictures: boolean; isAiPicture: boolean };
+
+export function ChangePhoto({ recipeId, recipeName, userId, hasPhoto, aiPictures, isAiPicture }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const file = useRef<HTMLInputElement>(null);
   const router = useRouter();
   const toast = useToast();
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const [doing, setDoing] = useState<"upload" | "ai" | null>(null);
   const [query, setQuery] = useState(recipeName);
   const [photos, setPhotos] = useState<StockPhoto[] | null>(null);
 
@@ -35,6 +38,7 @@ export function ChangePhoto({ recipeId, recipeName, userId, hasPhoto }: { recipe
 
   function upload(f: File) {
     setError(null);
+    setDoing("upload");
     start(async () => {
       try {
         const blob = await resizeImage(f);
@@ -71,7 +75,7 @@ export function ChangePhoto({ recipeId, recipeName, userId, hasPhoto }: { recipe
             onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) upload(f); }}
           />
           <button type="button" className="btn w-full" disabled={pending} onClick={() => file.current?.click()}>
-            {pending ? "Adding photo…" : "📷 Take or choose a photo"}
+            {pending && doing === "upload" ? "Adding photo…" : "📷 Take or choose a photo"}
           </button>
           {photos === null ? (
             <button type="button" className="btn btn-outline w-full" disabled={pending} onClick={() => search()}>
@@ -98,6 +102,14 @@ export function ChangePhoto({ recipeId, recipeName, userId, hasPhoto }: { recipe
               </ul>
               <p className="text-xs">Free photos from Openverse. Each keeps a small credit to its photographer.</p>
             </div>
+          )}
+          {aiPictures && !isAiPicture && (
+            <button
+              type="button" className="btn btn-outline w-full" disabled={pending}
+              onClick={() => { setError(null); setDoing("ai"); start(async () => { const r = await makeDishPicture(recipeId); if (r.ok) done(r.message); else setError(r.message); }); }}
+            >
+              {pending && doing === "ai" ? "Painting your dish… (about 20 seconds)" : "✨ Make an AI picture"}
+            </button>
           )}
           {hasPhoto && (
             <button

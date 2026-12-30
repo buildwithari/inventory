@@ -5,7 +5,8 @@ import { SectionHeader } from "@/components/section-header";
 import { requireUser } from "@/lib/auth";
 import { listItems } from "@/lib/food/data";
 import { getRecipe } from "@/lib/food/recipe-data";
-import { signedImageUrls } from "@/lib/images";
+import { AI_PICTURE_CREDIT, signedImageUrls } from "@/lib/images";
+import { imagesAvailable } from "@/lib/ai/gemini";
 import { getToday } from "@/lib/today";
 import { ChangePhoto } from "@/components/recipes/change-photo";
 import { RecipeView } from "./recipe-view";
@@ -27,7 +28,7 @@ export default async function RecipePage({ params, searchParams }: PageProps<"/f
         <RecipeView recipe={recipe} items={items} today={today} imageUrl={recipe.image_path ? urls[recipe.image_path] : null} />
         <div className="mx-auto mt-6 flex max-w-xl flex-wrap gap-3">
           <Link href={`/fridge/recipes/${id}/edit`} transitionTypes={["nav-forward"]} className="btn btn-outline">Edit recipe</Link>
-          <ChangePhoto recipeId={id} recipeName={recipe.name} userId={userId} hasPhoto={!!recipe.image_path} />
+          <ChangePhoto recipeId={id} recipeName={recipe.name} userId={userId} hasPhoto={!!recipe.image_path} aiPictures={imagesAvailable()} isAiPicture={recipe.image_credit === AI_PICTURE_CREDIT} />
         </div>
       </main>
     </PageTransition>

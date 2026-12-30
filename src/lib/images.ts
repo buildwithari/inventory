@@ -2,6 +2,8 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 export const DISH_BUCKET = "dish-images";
+// The credit stored with an AI-made picture, so the same dish is never drawn twice.
+export const AI_PICTURE_CREDIT = "AI picture";
 
 // Short-lived links for private photos, keyed by path. Missing files are left out.
 export async function signedImageUrls(supabase: SupabaseClient, paths: (string | null)[]): Promise<Record<string, string>> {
