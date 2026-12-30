@@ -100,3 +100,9 @@ Private Supabase Storage bucket. Images are resized in the browser before upload
 - A "never" food in a recipe's ingredients shows a warning on the form. AI suggestions (stage 5) will filter them out in code.
 - **Cooking:** Cook this (with chosen servings) → tick off steps → Cooked it → "What did you use?" with editable amounts, Didn't use, and a level choice for Full/Half/Low items (default: leave as is). When the recipe unit can't convert to the pantry unit (1 onion vs kg), a second box asks how much to take, in the pantry's unit (default 0).
 - Taking stock is one Undo group (`cook_recipe`); the toast's Undo calls `undo_cook`. Changed amounts prompt "Save these to the recipe too?", No by default.
+
+## Shopping list (stage 4)
+
+- `shopping_items` holds manual entries and automatic ones (`auto_key`, e.g. `item:<id>`). Opening the list syncs automatic entries with the pantry (`src/lib/food/shopping.ts`).
+- Automatic reasons: below the item's minimum; an Always have item that is out (counted) or Low (Full/Half/Low); short for a "usual" recipe, meaning one cooked in the last 30 days (simplest reading of "usual recipes").
+- A dismissed automatic entry stays hidden until its need goes away. Ticked entries are never removed by the sync.
