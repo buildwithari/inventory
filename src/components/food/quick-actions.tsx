@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { setAmount, takeSome, undoChange, type StockResult } from "@/app/(private)/fridge/actions";
 import { formatNumber, formatQty, LEVELS } from "@/lib/food/quantity";
 import { useToast } from "../toaster";
+import { Jar } from "./jar";
 import type { Measure } from "@/lib/food/types";
 import { unitLabel } from "@/lib/food/units";
 
@@ -35,7 +36,8 @@ export function QuickActions({ itemId, name, measure, unit, total, onDone }: Pro
       {[...LEVELS, { key: "out", label: "Out", value: 0 }]
         .filter((l) => below === undefined || l.value < below)
         .map((l) => (
-          <button key={l.key} type="button" className={small} disabled={pending} onClick={() => onPick(l.value)}>
+          <button key={l.key} type="button" className={`${small} gap-2`} disabled={pending} onClick={() => onPick(l.value)}>
+            <Jar level={l.value} size={16} />
             {l.label}
           </button>
         ))}
@@ -62,6 +64,7 @@ export function QuickActions({ itemId, name, measure, unit, total, onDone }: Pro
     <div className="space-y-4">
       <p>
         Now: <strong>{total > 0 ? formatQty(total, measure, unit) : "none"}</strong>
+        {measure === "level" && <span className="ml-2 inline-block align-middle"><Jar level={total} size={18} /></span>}
       </p>
 
       <div className="flex gap-2" role="tablist">

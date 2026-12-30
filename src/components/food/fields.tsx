@@ -2,6 +2,7 @@
 
 import { useEffect, type ReactNode } from "react";
 import { useToast } from "../toaster";
+import { Jar } from "./jar";
 import { LEVELS } from "@/lib/food/quantity";
 import { LOCATIONS, type Location } from "@/lib/food/types";
 import { UNIT_CHOICES } from "@/lib/food/units";
@@ -23,7 +24,7 @@ export function Pills<T extends string | number>({
   name, options, value, onChange, legend,
 }: {
   name: string;
-  options: { value: T; label: string }[];
+  options: { value: T; label: string; icon?: ReactNode }[];
   value: T;
   onChange?: (v: T) => void;
   legend: string;
@@ -42,7 +43,8 @@ export function Pills<T extends string | number>({
               onChange={() => onChange?.(o.value)}
               className="peer sr-only"
             />
-            <span className="pill inline-block min-h-[44px] rounded-full border-2 border-olive px-4 py-2 font-semibold peer-checked:bg-olive peer-checked:text-cream peer-focus-visible:ring-2 peer-focus-visible:ring-cherry">
+            <span className="pill inline-flex min-h-[44px] items-center gap-2 rounded-full border-2 border-olive px-4 py-2 font-semibold peer-checked:bg-olive peer-checked:text-cream peer-focus-visible:ring-2 peer-focus-visible:ring-cherry">
+              {o.icon}
               {o.label}
             </span>
           </label>
@@ -53,7 +55,7 @@ export function Pills<T extends string | number>({
 }
 
 export const LOCATION_OPTIONS = LOCATIONS.map((l) => ({ value: l as Location, label: l[0].toUpperCase() + l.slice(1) }));
-export const LEVEL_OPTIONS = LEVELS.map((l) => ({ value: l.value as number, label: l.label }));
+export const LEVEL_OPTIONS = LEVELS.map((l) => ({ value: l.value as number, label: l.label, icon: <Jar level={l.value} size={16} /> }));
 
 export function UnitList() {
   return (
