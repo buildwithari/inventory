@@ -9,7 +9,8 @@ import { findItem } from "@/lib/food/names";
 import type { ParsedLine } from "@/lib/food/parse-haul";
 import { defaultUseBy, guessLocation } from "@/lib/food/shelf-life";
 import type { Location } from "@/lib/food/types";
-import { readHaul, saveHaul, undoChange, type HaulLine, type StockResult } from "../actions";
+import type { HaulLine } from "@/lib/food/save-haul";
+import { readHaul, saveHaul, undoChange, type StockResult } from "../actions";
 
 type Existing = { name: string; aliases: string[]; location: Location; measure: "count" | "level"; unit: string };
 type Row = ParsedLine & { key: number; location: Location; useBy: string | null };

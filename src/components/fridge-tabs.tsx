@@ -3,6 +3,7 @@ import Link from "next/link";
 const TABS = [
   { key: "pantry", href: "/fridge", label: "Pantry" },
   { key: "recipes", href: "/fridge/recipes", label: "Recipes" },
+  { key: "shopping", href: "/fridge/shopping", label: "Shopping" },
 ] as const;
 
 // Ribbon-style tabs for the Fridge section.

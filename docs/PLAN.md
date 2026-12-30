@@ -106,3 +106,6 @@ Private Supabase Storage bucket. Images are resized in the browser before upload
 - `shopping_items` holds manual entries and automatic ones (`auto_key`, e.g. `item:<id>`). Opening the list syncs automatic entries with the pantry (`src/lib/food/shopping.ts`).
 - Automatic reasons: below the item's minimum; an Always have item that is out (counted) or Low (Full/Half/Low); short for a "usual" recipe, meaning one cooked in the last 30 days (simplest reading of "usual recipes").
 - A dismissed automatic entry stays hidden until its need goes away. Ticked entries are never removed by the sync.
+- The list page is a notepad (`fridge/shopping`). Typing "eggs, 1 kg onions, soap" adds lines (rule-based parser; no amount is stored unless one was typed).
+- Ticked lines show **Bought** (editable amount) and **Not for the pantry** (for non-food). **Put away** adds the food to the pantry as one Undo group (`addToPantry`, shared with the haul page) and clears the ticked lines; Undo restores both. Full/Half/Low items go in as Full.
+- Offline use is stage 7.

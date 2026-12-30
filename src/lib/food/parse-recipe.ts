@@ -1,4 +1,4 @@
-import { parseLine } from "./parse-haul";
+import { hasAmount, parseLine } from "./parse-haul";
 import type { RecipeDraft } from "./recipe-input";
 
 const INGREDIENT_HEAD = /^(ingredients?|you will need|what you need)\s*:?\s*$/i;
@@ -17,8 +17,7 @@ function ingredientFrom(line: string): RecipeDraft["ingredients"][number] | null
   const [main] = text.split(/,\s*(?=[a-z])/i);
   const parsed = parseLine(main);
   if (!parsed) return null;
-  const hasAmount = /\d|[½¼¾⅓⅔]|\b(a|an|one|two|three|four|five|six|seven|eight|nine|ten|twelve|half|quarter|dozen)\b/i.test(main);
-  if (toTaste || !hasAmount || parsed.measure === "level") return { name: parsed.name, amount: "", unit: "", optional };
+  if (toTaste || !hasAmount(main) || parsed.measure === "level") return { name: parsed.name, amount: "", unit: "", optional };
   return { name: parsed.name, amount: parsed.qty, unit: parsed.unit, optional };
 }
 
