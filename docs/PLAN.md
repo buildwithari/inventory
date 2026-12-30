@@ -84,3 +84,10 @@ Private Supabase Storage bucket. Images are resized in the browser before upload
 - Page slides use React's `<ViewTransition>` (`src/components/page-transition.tsx`). Every page is wrapped in it, and links set `transitionTypes` to `nav-forward` or `nav-back`.
 - Shared motion lives in `globals.css`: spring easing, button squish, pill pop, `.rise` stagger (set `--i`), bottom-sheet spring.
 - `prefers-reduced-motion` turns every animation into an instant change.
+
+## Recipes and cooking (stage 3)
+
+- Ingredients are stored by name, not linked to a food item. They are matched to stock at read time (with aliases), so items added later just work.
+- `save_recipe` saves a recipe and its ingredients atomically, refusing a stale edit (`changed_elsewhere`).
+- `cook_recipe` deducts each line in the item's own unit as one Undo group and logs a `cook_sessions` row. `undo_cook` reverses it. Inline amount changes are sent as lines and never touch the recipe.
+- `touch_updated_at` uses `clock_timestamp()` so updates inside one transaction still change `updated_at`.
