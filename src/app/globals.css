@@ -280,3 +280,17 @@ dialog.sheet[open]::backdrop { animation: fade-in 250ms ease-out; }
   97% { transform: rotate(-4deg); }
 }
 .nudge { display: inline-block; animation: nudge 4.5s ease-in-out infinite; animation-delay: var(--nudge-delay, 0s); }
+
+/* ---------- Bunting and empty states ---------- */
+
+@keyframes sway {
+  0%, 100% { transform: rotate(-6deg); }
+  50% { transform: rotate(6deg); }
+}
+.flag { transform-origin: top center; animation: sway 3s ease-in-out infinite; animation-delay: var(--flag-delay, 0s); }
+
+@keyframes roll {
+  0%, 100% { transform: translateX(0) rotate(0); }
+  50% { transform: translateX(10px) rotate(40deg); }
+}
+.lonely-cherry { transform-box: fill-box; transform-origin: center bottom; animation: roll 4s ease-in-out infinite; }
