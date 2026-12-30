@@ -294,3 +294,6 @@ dialog.sheet[open]::backdrop { animation: fade-in 250ms ease-out; }
   50% { transform: translateX(10px) rotate(40deg); }
 }
 .lonely-cherry { transform-box: fill-box; transform-origin: center bottom; animation: roll 4s ease-in-out infinite; }
+
+/* Jars fill smoothly when the level changes. */
+.jar-fill { transition: y 450ms var(--spring), height 450ms var(--spring); }
