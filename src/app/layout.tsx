@@ -8,6 +8,11 @@ const title = Pacifico({ variable: "--font-title", subsets: ["latin"], weight: "
 export const metadata: Metadata = {
   title: "Inventory",
   description: "Fridge and wardrobe, kept tidy.",
+  icons: {
+    icon: "/icons/icon-192.png",
+    apple: "/icons/apple-touch-icon.png",
+  },
+  appleWebApp: { capable: true, title: "Inventory", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {
