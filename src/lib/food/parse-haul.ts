@@ -110,12 +110,17 @@ export function parseLine(raw: string): ParsedLine | null {
   return { name, qty: qty && qty > 0 ? qty : 1, unit: unit ?? "pieces", measure };
 }
 
+// Whether a line says how much ("2 tomatoes", "half a cup"), rather than just "tomatoes".
+export function hasAmount(raw: string): boolean {
+  return /\d|[½¼¾⅓⅔]|\b(a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|half|quarter|dozen|couple|few)\b/i.test(raw);
+}
+
+// Split a typed or dictated haul into its separate lines.
+export function splitHaul(text: string): string[] {
+  return text.split(/[,;\n]+|\s+and\s+|\s+plus\s+/i).map((s) => s.trim()).filter(Boolean);
+}
+
 // Split a typed or dictated haul into items.
 export function parseHaul(text: string): ParsedLine[] {
-  return text
-    .split(/[,;\n]+|\s+and\s+|\s+plus\s+/i)
-    .map((s) => s.trim())
-    .filter(Boolean)
-    .map(parseLine)
-    .filter((l): l is ParsedLine => l !== null);
+  return splitHaul(text).map(parseLine).filter((l): l is ParsedLine => l !== null);
 }

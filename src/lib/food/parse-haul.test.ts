@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseHaul, parseLine } from "./parse-haul";
+import { hasAmount, parseHaul, parseLine } from "./parse-haul";
 
 describe("parseHaul", () => {
   it("reads the example from the spec", () => {
@@ -44,5 +44,14 @@ describe("parseHaul", () => {
 
   it("ignores empty bits", () => {
     expect(parseHaul(" , ,\n")).toEqual([]);
+  });
+});
+
+describe("hasAmount", () => {
+  it("spots typed amounts", () => {
+    expect(hasAmount("6 eggs")).toBe(true);
+    expect(hasAmount("half a cabbage")).toBe(true);
+    expect(hasAmount("dish soap")).toBe(false);
+    expect(hasAmount("onions")).toBe(false);
   });
 });
