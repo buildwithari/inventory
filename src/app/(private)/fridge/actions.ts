@@ -157,3 +157,58 @@ export async function deleteItem(form: FormData) {
   revalidatePath("/fridge");
   redirect("/fridge");
 }
+
+export type StockResult = { ok: boolean; message: string; group?: string };
+
+async function itemInfo(supabase: Awaited<ReturnType<typeof requireUser>>["supabase"], itemId: string) {
+  const { data } = await supabase
+    .from("food_items")
+    .select("name, location, measure, unit, batches(qty)")
+    .eq("id", itemId)
+    .single();
+  if (!data) return null;
+  const total = (data.batches as { qty: number }[]).reduce((s, b) => s + Number(b.qty), 0);
+  return { ...data, total } as { name: string; location: Location; measure: "count" | "level"; unit: string; total: number };
+}
+
+// Correct the amount to what is really there.
+export async function setAmount(itemId: string, total: number): Promise<StockResult> {
+  const { supabase } = await requireUser();
+  if (!Number.isFinite(total) || total < 0) return { ok: false, message: "Enter zero or more." };
+  const item = await itemInfo(supabase, itemId);
+  if (!item) return { ok: false, message: "Couldn't find that item." };
+  if (Math.abs(item.total - total) < 1e-9) return { ok: true, message: "No change." };
+
+  const group = crypto.randomUUID();
+  const today = await getToday();
+  const { error } = await supabase.rpc("set_stock", {
+    p_item: itemId, p_total: total, p_use_by: defaultUseBy(item.name, item.location, today), p_group: group,
+  });
+  if (error) return { ok: false, message: "Couldn't save. Please try again." };
+  revalidatePath("/fridge", "layout");
+  return { ok: true, message: `${item.name} updated.`, group };
+}
+
+// Used some (eaten without a recipe) or threw it out (waste). Oldest batch goes first.
+// For Full/Half/Low items, `amount` is the new level and the difference is recorded.
+export async function takeSome(itemId: string, amount: number, kind: "used" | "wasted", isNewLevel = false): Promise<StockResult> {
+  const { supabase } = await requireUser();
+  const item = await itemInfo(supabase, itemId);
+  if (!item) return { ok: false, message: "Couldn't find that item." };
+  const qty = isNewLevel ? item.total - amount : amount;
+  if (!Number.isFinite(qty) || qty <= 0) return { ok: false, message: "Nothing to take away." };
+
+  const group = crypto.randomUUID();
+  const { error } = await supabase.rpc("consume_stock", { p_item: itemId, p_qty: qty, p_kind: kind, p_group: group });
+  if (error) return { ok: false, message: "Couldn't save. Please try again." };
+  revalidatePath("/fridge", "layout");
+  return { ok: true, message: kind === "wasted" ? `Noted: threw out some ${item.name}.` : `Noted: used some ${item.name}.`, group };
+}
+
+export async function undoChange(group: string): Promise<StockResult> {
+  const { supabase } = await requireUser();
+  const { error } = await supabase.rpc("undo_group", { p_group: group });
+  if (error) return { ok: false, message: "Couldn't undo." };
+  revalidatePath("/fridge", "layout");
+  return { ok: true, message: "Undone." };
+}
