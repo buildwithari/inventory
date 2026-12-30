@@ -6,6 +6,7 @@ import { listItems } from "@/lib/food/data";
 import { listRecipes } from "@/lib/food/recipe-data";
 import { defaultMeal } from "@/lib/food/suggest";
 import { getSettings } from "@/lib/settings";
+import { signedImageUrls } from "@/lib/images";
 import { getLocalTime, getToday } from "@/lib/today";
 import { SwipeDeck } from "./swipe-deck";
 
@@ -14,6 +15,9 @@ export default async function SuggestPage() {
   const [items, recipes, settings, today, { hour }] = await Promise.all([
     listItems(supabase), listRecipes(supabase), getSettings(supabase, userId), getToday(), getLocalTime(),
   ]);
+
+  const urls = await signedImageUrls(supabase, recipes.map((r) => r.image_path));
+  const images = Object.fromEntries(recipes.flatMap((r) => (r.image_path && urls[r.image_path] ? [[r.id, urls[r.image_path]]] : [])));
 
   return (
     <PageTransition>
@@ -26,6 +30,7 @@ export default async function SuggestPage() {
           profile={{ never_foods: settings.never_foods, dislikes: settings.dislikes, cuisines: settings.cuisines }}
           startMeal={defaultMeal(hour)}
           today={today}
+          images={images}
         />
       </main>
     </PageTransition>

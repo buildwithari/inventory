@@ -4,11 +4,14 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { generateJson } from "@/lib/ai/claude";
 import { requireUser } from "@/lib/auth";
+import { DISH_BUCKET } from "@/lib/images";
 import type { CookLine } from "@/lib/food/cook";
 import { parseRecipeText } from "@/lib/food/parse-recipe";
 import { getRecipe } from "@/lib/food/recipe-data";
 import { draftFromAI } from "@/lib/food/validate-recipe";
 import { cleanRecipe, type RecipeDraft } from "@/lib/food/recipe-input";
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export type SaveMode = "new" | "replace" | "version";
 
@@ -94,7 +97,6 @@ export async function readRecipe(text: string): Promise<{ draft: RecipeDraft; us
   return { draft: parseRecipeText(input), usedAI: false };
 }
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // Take what was used from the pantry. Everything shares one Undo.
 export async function cookRecipe(recipeId: string, servings: number, lines: CookLine[]): Promise<{ ok: true; session: string } | { ok: false; message: string }> {
@@ -134,4 +136,28 @@ export async function saveCookAmounts(recipeId: string, changes: { index: number
   });
   revalidatePath("/fridge/recipes", "layout");
   return { ok: !error };
+}
+
+// Point a recipe at a new photo (or back to the drawing with null). The old file is
+// deleted unless another recipe, such as "my version", still uses it.
+export async function setRecipePhoto(recipeId: string, path: string | null, credit: string | null = null): Promise<{ ok: boolean }> {
+  const { supabase, userId } = await requireUser();
+  if (!UUID.test(recipeId)) return { ok: false };
+  if (path !== null && !(path.startsWith(`${userId}/`) && /^[\w-]+\/[\w.-]+$/.test(path))) return { ok: false };
+
+  const { data: current } = await supabase.from("recipes").select("image_path").eq("id", recipeId).maybeSingle();
+  if (!current) return { ok: false };
+  const { error } = await supabase
+    .from("recipes")
+    .update({ image_path: path, image_credit: path ? (credit ? String(credit).slice(0, 200) : null) : null })
+    .eq("id", recipeId);
+  if (error) return { ok: false };
+
+  const old = current.image_path as string | null;
+  if (old && old !== path) {
+    const { count } = await supabase.from("recipes").select("id", { count: "exact", head: true }).eq("image_path", old);
+    if (!count) await supabase.storage.from(DISH_BUCKET).remove([old]);
+  }
+  revalidatePath("/fridge", "layout");
+  return { ok: true };
 }

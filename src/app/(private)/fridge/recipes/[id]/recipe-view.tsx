@@ -2,18 +2,18 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { RecipeArt } from "@/components/recipes/recipe-art";
+import { DishImage } from "@/components/recipes/dish-image";
 import { IngredientList } from "@/components/recipes/ingredient-list";
 import { readiness, type Recipe } from "@/lib/food/recipe";
 import type { ItemWithBatches } from "@/lib/food/types";
 
-export function RecipeView({ recipe, items, today }: { recipe: Recipe; items: ItemWithBatches[]; today: string }) {
+export function RecipeView({ recipe, items, today, imageUrl }: { recipe: Recipe; items: ItemWithBatches[]; today: string; imageUrl?: string | null }) {
   const [servings, setServings] = useState(recipe.base_servings);
   const { ready, lines } = readiness(recipe, items, servings);
 
   return (
     <article className="recipe-card mx-auto max-w-xl space-y-4">
-      <RecipeArt name={recipe.name} className="-ml-1 block aspect-[16/9] w-full rounded-lg" />
+      <DishImage name={recipe.name} url={imageUrl} credit={recipe.image_credit} className="-ml-1 block aspect-[16/9] w-full rounded-lg" />
 
       <header>
         <h2 className="title-script pr-2 text-3xl leading-snug text-cherry">{recipe.name}</h2>

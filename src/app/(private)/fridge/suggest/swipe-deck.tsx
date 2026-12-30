@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useTransition, type PointerEvent } from "react";
 import { IngredientList } from "@/components/recipes/ingredient-list";
-import { RecipeArt } from "@/components/recipes/recipe-art";
+import { DishImage } from "@/components/recipes/dish-image";
 import { useToast } from "@/components/toaster";
 import { MEAL_TYPES, type MealType, type Recipe } from "@/lib/food/recipe";
 import { suggest, type Profile, type Suggestion } from "@/lib/food/suggest";
@@ -13,9 +13,9 @@ import { addMissingToShopping } from "../shopping/actions";
 
 const THRESHOLD = 90; // px of drag that counts as a swipe
 
-type Props = { recipes: Recipe[]; items: ItemWithBatches[]; profile: Profile; startMeal: MealType; today: string };
+type Props = { recipes: Recipe[]; items: ItemWithBatches[]; profile: Profile; startMeal: MealType; today: string; images: Record<string, string> };
 
-export function SwipeDeck({ recipes, items, profile, startMeal, today }: Props) {
+export function SwipeDeck({ recipes, items, profile, startMeal, today, images }: Props) {
   const router = useRouter();
   const [meal, setMeal] = useState<MealType>(startMeal);
   const [under30, setUnder30] = useState(false);
@@ -106,7 +106,7 @@ export function SwipeDeck({ recipes, items, profile, startMeal, today }: Props) 
           <div className="relative mx-auto max-w-md">
             {next && (
               <div className="swipe-card swipe-under absolute inset-0" aria-hidden>
-                <RecipeArt name={next.recipe.name} className="block aspect-[4/3] w-full" />
+                <DishImage name={next.recipe.name} url={images[next.recipe.id]} className="block aspect-[4/3] w-full" />
               </div>
             )}
             <div
@@ -118,7 +118,7 @@ export function SwipeDeck({ recipes, items, profile, startMeal, today }: Props) 
             >
               <span className="swipe-stamp swipe-stamp-no" style={{ opacity: Math.min(Math.max(-drag / THRESHOLD, 0), 1) }} aria-hidden>Not now</span>
               <span className="swipe-stamp swipe-stamp-yes" style={{ opacity: Math.min(Math.max(drag / THRESHOLD, 0), 1) }} aria-hidden>Ooh, yes</span>
-              <DishCard s={card} today={today} />
+              <DishCard s={card} today={today} imageUrl={images[card.recipe.id]} />
             </div>
           </div>
           {/* Hidden from view, but there for screen readers and keyboard users. */}
@@ -133,7 +133,7 @@ export function SwipeDeck({ recipes, items, profile, startMeal, today }: Props) 
   );
 }
 
-function DishCard({ s, today }: { s: Suggestion; today: string }) {
+function DishCard({ s, today, imageUrl }: { s: Suggestion; today: string; imageUrl?: string }) {
   const { recipe, readiness, useSoon } = s;
   const toast = useToast();
   const [pending, start] = useTransition();
@@ -143,7 +143,7 @@ function DishCard({ s, today }: { s: Suggestion; today: string }) {
   return (
     <div className="max-h-[70vh] overflow-y-auto overscroll-contain">
       <div className="relative">
-        <RecipeArt name={recipe.name} className="pointer-events-none block aspect-[4/3] w-full select-none" />
+        <DishImage name={recipe.name} url={imageUrl} credit={recipe.image_credit} className="pointer-events-none block aspect-[4/3] w-full select-none" />
         {useSoon.length > 0 && (
           <span className="nudge absolute left-3 top-3 rounded-full bg-cherry px-3 py-0.5 text-sm font-semibold text-cream">
             Uses up {useSoon.slice(0, 2).join(" & ")}

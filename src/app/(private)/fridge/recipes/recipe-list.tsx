@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { useMemo, useState, type CSSProperties } from "react";
-import { RecipeArt } from "@/components/recipes/recipe-art";
+import { DishImage } from "@/components/recipes/dish-image";
 import { MEAL_TYPES, type MealType } from "@/lib/food/recipe";
 
 export type RecipeSummary = {
   id: string;
   name: string;
+  imageUrl: string | null;
   cuisine: string;
   minutes: number | null;
   meal_types: MealType[];
@@ -70,7 +71,7 @@ export function RecipeList({ recipes }: { recipes: RecipeSummary[] }) {
               style={{ "--tilt": TILTS[i % TILTS.length] } as CSSProperties}
             >
               <div className="relative">
-                <RecipeArt name={r.name} className="block aspect-[4/3] w-full" />
+                <DishImage name={r.name} url={r.imageUrl} className="block aspect-[4/3] w-full" />
                 {r.is_new && <span className="absolute left-2 top-2 rounded-full bg-cherry px-2 text-xs font-semibold text-cream">New</span>}
               </div>
               <div className="space-y-1 p-3">
