@@ -24,3 +24,12 @@ A private app to track food and clothes, and to pick what to cook and wear.
 5. In Supabase **Authentication → URL Configuration**, set the Site URL to `http://localhost:3000` for now, and add `http://localhost:3000/auth/callback` to Redirect URLs. Add your production URL later.
 
 Only `ALLOWED_EMAIL` gets past sign-in. Anyone else is signed straight back out.
+
+### Database tables
+
+The SQL files in `supabase/migrations/` create the tables. Run them in order:
+
+1. In Supabase, open **SQL Editor → New query**.
+2. Paste the contents of each file, oldest first, and click **Run**.
+
+Each new stage adds a file. Run only the new ones.
