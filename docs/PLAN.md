@@ -65,3 +65,4 @@ Private Supabase Storage bucket. Images are resized in the browser before upload
 - Batches are used oldest-bought first, as the spec says. Empty batches stay at 0 so Undo can refill them.
 - Stock only changes through `add_stock`, `consume_stock`, `set_stock` and `undo_group` (SQL functions). They are atomic, use relative updates, and log every change in `inventory_events`.
 - `npm run test:db` runs migrations and SQL tests against a throwaway local Postgres.
+- Use-by defaults, home location and Full/Half/Low guesses come from keyword rules in `src/lib/food/shelf-life.ts`. They are rough rules of thumb and always editable. **Opened** sets use-by to the opened keep time, but never later than the current date. In the freezer, Opened changes nothing.
