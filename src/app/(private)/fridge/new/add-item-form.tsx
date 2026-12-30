@@ -81,7 +81,7 @@ export function AddItemForm({ today, existing }: { today: string; existing: { na
       <FormMessage state={state} />
       <div className="flex gap-3">
         <button className="btn" disabled={pending}>{pending ? "Saving…" : "Save"}</button>
-        <Link href="/fridge" className="btn btn-outline">Cancel</Link>
+        <Link href="/fridge" transitionTypes={["nav-back"]} className="btn btn-outline">Cancel</Link>
       </div>
     </form>
   );

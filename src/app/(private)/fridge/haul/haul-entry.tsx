@@ -91,7 +91,7 @@ export function HaulEntry({ today, existing }: { today: string; existing: Existi
           <button type="button" className="btn" disabled={!text.trim() || pending} onClick={read}>
             {pending ? "Reading…" : "Check the list"}
           </button>
-          <Link href="/fridge" className="btn btn-outline">Done</Link>
+          <Link href="/fridge" transitionTypes={["nav-back"]} className="btn btn-outline">Done</Link>
         </div>
       </div>
     );

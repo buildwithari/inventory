@@ -1,3 +1,4 @@
+import { PageTransition } from "@/components/page-transition";
 import { notFound } from "next/navigation";
 import { QuickActions } from "@/components/food/quick-actions";
 import { SectionHeader } from "@/components/section-header";
@@ -22,7 +23,7 @@ export default async function ItemPage({ params, searchParams }: PageProps<"/fri
   const total = totalQty(item);
 
   return (
-    <>
+    <PageTransition>
       <SectionHeader title={item.name} pattern="green" back={{ href: "/fridge", label: "Fridge" }} />
       <main className="mx-auto w-full max-w-xl flex-1 space-y-8 p-4">
         {added && <p className="paper p-3 font-semibold" role="status">Added a new batch to {item.name}.</p>}
@@ -61,6 +62,6 @@ export default async function ItemPage({ params, searchParams }: PageProps<"/fri
           <button className="btn btn-outline">Delete {item.name} and its history</button>
         </form>
       </main>
-    </>
+    </PageTransition>
   );
 }
