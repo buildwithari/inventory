@@ -6,16 +6,18 @@ import { requireUser } from "@/lib/auth";
 import { listItems } from "@/lib/food/data";
 import { readiness } from "@/lib/food/recipe";
 import { listRecipes } from "@/lib/food/recipe-data";
+import { signedImageUrls } from "@/lib/images";
 import { RecipeList, type RecipeSummary } from "./recipe-list";
 
 export default async function RecipesPage() {
   const { supabase } = await requireUser();
   const [recipes, items] = await Promise.all([listRecipes(supabase), listItems(supabase)]);
 
+  const urls = await signedImageUrls(supabase, recipes.map((r) => r.image_path));
   const summaries: RecipeSummary[] = recipes.map((r) => {
     const { ready, missing, short } = readiness(r, items, r.base_servings);
     return {
-      id: r.id, name: r.name, cuisine: r.cuisine, minutes: r.minutes, meal_types: r.meal_types,
+      id: r.id, name: r.name, imageUrl: r.image_path ? (urls[r.image_path] ?? null) : null, cuisine: r.cuisine, minutes: r.minutes, meal_types: r.meal_types,
       needs_soaking: r.needs_soaking, is_new: r.is_new, ingredients: r.recipe_ingredients.map((i) => i.name),
       ready, missing, short,
     };

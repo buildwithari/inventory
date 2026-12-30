@@ -3,7 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Recipe } from "./recipe";
 
 const RECIPE_FIELDS =
-  "id, name, cuisine, meal_types, minutes, base_servings, steps, needs_soaking, image_path, parent_id, is_new, last_cooked_at, updated_at, recipe_ingredients(id, name, qty_per_serving, unit, optional, position)";
+  "id, name, cuisine, meal_types, minutes, base_servings, steps, needs_soaking, image_path, image_credit, parent_id, is_new, last_cooked_at, updated_at, recipe_ingredients(id, name, qty_per_serving, unit, optional, position)";
 
 type Row = Recipe & { recipe_ingredients: (Recipe["recipe_ingredients"][number] & { position: number })[] };
 

@@ -117,3 +117,9 @@ Private Supabase Storage bucket. Images are resized in the browser before upload
 - The meal is preselected by local time: breakfast before 11, lunch before 4 pm, snack before 6 pm, then dinner.
 - The swipe screen (`fridge/suggest`) ranks on the device, so changing the meal or **Under 30 minutes** is instant. Left (or **Not now**, or ←) shows the next dish; right (or **See recipe**, or →) opens the recipe. Nothing about a swipe is saved, so skipped dishes come back next time.
 - A card missing required ingredients offers **Add to shopping list** (skips names already on the list) and **Cook anyway**.
+
+## Dish images (stage 5)
+
+- Photos live in the private Supabase Storage bucket `dish-images` (migration 0006), one folder per user, shown through 1-hour signed links (`src/lib/images.ts`).
+- Uploads are shrunk on the device to 1400 px JPEG before upload. The old file is deleted when replaced, unless another recipe (a "my version" copy) still uses it.
+- Order per the spec: the user's photo, then a stock photo, then an AI picture; the drawing (`RecipeArt`) shows whenever there is none. **Change photo** is on every recipe page.

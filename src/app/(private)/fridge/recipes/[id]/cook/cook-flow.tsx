@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState, useTransition, type CSSProperties } from "react";
 import { Confetti } from "@/components/confetti";
-import { RecipeArt } from "@/components/recipes/recipe-art";
+import { DishImage } from "@/components/recipes/dish-image";
 import { useToast } from "@/components/toaster";
 import { changedAmounts, cookLines, type CookEdit } from "@/lib/food/cook";
 import { LEVELS, formatNumber, formatQty, levelLabel } from "@/lib/food/quantity";
@@ -15,7 +15,7 @@ import { cookRecipe, saveCookAmounts, undoCook } from "../../actions";
 
 type Stage = "cooking" | "review" | "done";
 
-export function CookFlow({ recipe, items, startServings }: { recipe: Recipe; items: ItemWithBatches[]; startServings: number }) {
+export function CookFlow({ recipe, items, startServings, imageUrl }: { recipe: Recipe; items: ItemWithBatches[]; startServings: number; imageUrl?: string | null }) {
   const [servings, setServings] = useState(startServings);
   const [stage, setStage] = useState<Stage>("cooking");
   const [doneSteps, setDoneSteps] = useState<Set<number>>(new Set());
@@ -46,7 +46,7 @@ export function CookFlow({ recipe, items, startServings }: { recipe: Recipe; ite
     return (
       <div className="recipe-card mx-auto max-w-xl space-y-4 text-center">
         <Confetti key={party} />
-        <div className="cooked-hop mx-auto w-40"><RecipeArt name={recipe.name} className="block aspect-[4/3] w-full rounded-lg" /></div>
+        <div className="cooked-hop mx-auto w-40"><DishImage name={recipe.name} url={imageUrl} className="block aspect-[4/3] w-full rounded-lg" /></div>
         <p className="title-script pr-2 text-3xl text-cherry">Enjoy your {recipe.name}!</p>
         <p>The pantry has been updated. Changed your mind? Tap Undo on the note.</p>
         {askSave && (

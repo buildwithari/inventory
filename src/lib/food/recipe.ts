@@ -24,6 +24,7 @@ export type Recipe = {
   steps: string[];
   needs_soaking: boolean;
   image_path: string | null;
+  image_credit?: string | null;
   parent_id: string | null;
   is_new: boolean;
   last_cooked_at: string | null;
