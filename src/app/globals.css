@@ -302,7 +302,9 @@ dialog.sheet[open]::backdrop { animation: fade-in 250ms ease-out; }
 
 /* Tabs: the current one is a ribbon with a notched tail; the others are quiet text. */
 .ribbon-tab {
-  padding: 0.35rem 1.5rem 0.35rem 0.9rem;
+  flex: none;
+  white-space: nowrap;
+  padding: 0.35rem 1.1rem 0.35rem 0.6rem;
   font-weight: 600;
   border-bottom: 2px dashed var(--sage);
   transition: transform 200ms var(--spring), background-color 150ms, color 150ms;

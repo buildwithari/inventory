@@ -22,9 +22,12 @@ export default async function RecipePage({ params, searchParams }: PageProps<"/f
 
   return (
     <PageTransition>
-      <SectionHeader title="Recipe" pattern="green" back={{ href: "/fridge/recipes", label: "Recipes" }} />
+      <SectionHeader title="Recipe" pattern="green" back={recipe.is_new ? { href: "/fridge/ideas", label: "Ideas" } : { href: "/fridge/recipes", label: "Recipes" }} />
       <main className="mx-auto w-full max-w-3xl flex-1 p-4 pt-6">
         {saved && <SavedToast />}
+        {recipe.is_new && (
+          <p className="paper mx-auto mb-4 max-w-xl p-3 text-sm">✨ A new idea. Cook it and it&rsquo;s saved to your recipes.</p>
+        )}
         <RecipeView recipe={recipe} items={items} today={today} imageUrl={recipe.image_path ? urls[recipe.image_path] : null} />
         <div className="mx-auto mt-6 flex max-w-xl flex-wrap gap-3">
           <Link href={`/fridge/recipes/${id}/edit`} transitionTypes={["nav-forward"]} className="btn btn-outline">Edit recipe</Link>
