@@ -71,3 +71,10 @@ Private Supabase Storage bucket. Images are resized in the browser before upload
 - "Today" comes from the device's time zone, saved in a `tz` cookie, so use-by dates match the user's day.
 - **Add to inventory** parses typed text with a rule-based parser (`src/lib/food/parse-haul.ts`), so it works without AI. Gemini parsing is added on top and falls back to this. Dictation uses the phone keyboard's mic, the simplest option that works on Android and iPhone.
 - A haul is saved as one event group, so Undo takes back the whole haul.
+
+## AI
+
+- `src/lib/ai/gemini.ts` wraps the Gemini Interactions API (`store: false`, JSON schema output). It returns null when there is no key or a call fails, so every AI feature has a non-AI fallback.
+- Default text model `gemini-3.8-flash` (free tier, checked 2026-12-30). Override with `GEMINI_TEXT_MODEL`.
+- Every call is logged in `ai_calls` for the Settings count and, later, the daily image cap.
+- AI output is validated line by line before use (`src/lib/food/validate-haul.ts`).

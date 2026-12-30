@@ -4,10 +4,10 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 import { inputClass, LEVEL_OPTIONS, LOCATION_OPTIONS, Pills, UnitList } from "@/components/food/fields";
 import { findItem } from "@/lib/food/names";
-import { parseHaul, type ParsedLine } from "@/lib/food/parse-haul";
+import type { ParsedLine } from "@/lib/food/parse-haul";
 import { defaultUseBy, guessLocation } from "@/lib/food/shelf-life";
 import type { Location } from "@/lib/food/types";
-import { saveHaul, undoChange, type HaulLine, type StockResult } from "../actions";
+import { readHaul, saveHaul, undoChange, type HaulLine, type StockResult } from "../actions";
 
 type Existing = { name: string; aliases: string[]; location: Location; measure: "count" | "level"; unit: string };
 type Row = ParsedLine & { key: number; location: Location; useBy: string | null };
@@ -21,6 +21,7 @@ export function HaulEntry({ today, existing }: { today: string; existing: Existi
   const [boughtOn, setBoughtOn] = useState(today);
   const [rows, setRows] = useState<Row[] | null>(null);
   const [result, setResult] = useState<StockResult | null>(null);
+  const [usedAI, setUsedAI] = useState(false);
   const [pending, start] = useTransition();
 
   // An existing item keeps its own place, measure and unit.
@@ -33,7 +34,11 @@ export function HaulEntry({ today, existing }: { today: string; existing: Existi
 
   function read() {
     setResult(null);
-    setRows(parseHaul(text).map(toRow));
+    start(async () => {
+      const { lines, usedAI } = await readHaul(text);
+      setUsedAI(usedAI);
+      setRows(lines.map(toRow));
+    });
   }
 
   function update(key: number, patch: Partial<Row>) {
@@ -83,7 +88,9 @@ export function HaulEntry({ today, existing }: { today: string; existing: Existi
         {result && <SaveResult result={result} pending={pending} onUndo={(g) => start(async () => setResult(await undoChange(g)))} />}
 
         <div className="flex gap-3">
-          <button type="button" className="btn" disabled={!text.trim()} onClick={read}>Check the list</button>
+          <button type="button" className="btn" disabled={!text.trim() || pending} onClick={read}>
+            {pending ? "Reading…" : "Check the list"}
+          </button>
           <Link href="/fridge" className="btn btn-outline">Done</Link>
         </div>
       </div>
@@ -93,6 +100,7 @@ export function HaulEntry({ today, existing }: { today: string; existing: Existi
   return (
     <div className="space-y-4">
       <p>Check each item, fix anything that&rsquo;s wrong, then save.</p>
+      {!usedAI && <p className="text-sm">Read without AI, so double-check the amounts.</p>}
       <UnitList />
       <ul className="space-y-3">
         {rows.map((r) => {
