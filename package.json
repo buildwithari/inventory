@@ -9,7 +9,7 @@
     "lint": "eslint",
     "test:db": "./scripts/test-db.sh",
     "test": "vitest run",
-    "check": "eslint && vitest run && tsc --noEmit"
+    "check": "next typegen && eslint && vitest run && tsc --noEmit"
   },
   "dependencies": {
     "@google/genai": "^3.12.0",

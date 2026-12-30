@@ -1,5 +1,6 @@
 import { PageTransition } from "@/components/page-transition";
 import Link from "next/link";
+import { FridgeTabs } from "@/components/fridge-tabs";
 import { EmptyFridge } from "@/components/food/empty-fridge";
 import { ItemRow } from "@/components/food/item-row";
 import { LOCATION_LABEL, LocationFilter } from "@/components/food/location-filter";
@@ -25,6 +26,7 @@ export default async function FridgePage({ searchParams }: PageProps<"/fridge">)
   return (
     <PageTransition>
       <SectionHeader title="Fridge" pattern="green" />
+      <FridgeTabs current="pantry" />
       <main className="mx-auto w-full max-w-3xl flex-1 space-y-4 p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <LocationFilter current={current} counts={counts} />

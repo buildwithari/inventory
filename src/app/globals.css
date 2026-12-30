@@ -297,3 +297,56 @@ dialog.sheet[open]::backdrop { animation: fade-in 250ms ease-out; }
 
 /* Jars fill smoothly when the level changes. */
 .jar-fill { transition: y 450ms var(--spring), height 450ms var(--spring); }
+
+/* ---------- Fridge tabs and recipe cards ---------- */
+
+/* Tabs: the current one is a ribbon with a notched tail; the others are quiet text. */
+.ribbon-tab {
+  padding: 0.35rem 1.5rem 0.35rem 0.9rem;
+  font-weight: 600;
+  border-bottom: 2px dashed var(--sage);
+  transition: transform 200ms var(--spring), background-color 150ms, color 150ms;
+}
+.ribbon-tab:hover { transform: translateY(-2px) rotate(-1deg); }
+.ribbon-tab-active {
+  background: var(--olive);
+  color: var(--cream);
+  border-bottom-color: transparent;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 50%, 100% 100%, 0 100%);
+}
+
+/* A handwritten-style index card: ruled lines, a red margin, and two bits of tape. */
+.recipe-card {
+  --rule: 1.75rem;
+  position: relative;
+  background-color: #fffdf6;
+  background-image:
+    linear-gradient(90deg, transparent 2.25rem, rgb(169 63 69 / 0.35) 2.25rem, rgb(169 63 69 / 0.35) calc(2.25rem + 1.5px), transparent calc(2.25rem + 1.5px)),
+    repeating-linear-gradient(transparent 0 calc(var(--rule) - 1px), rgb(143 169 138 / 0.35) calc(var(--rule) - 1px) var(--rule));
+  background-position: 0 0.4rem;
+  line-height: var(--rule);
+  border-radius: 0.5rem;
+  box-shadow: 0 1px 0 rgb(79 93 58 / 0.1), 0 8px 18px -10px rgb(79 93 58 / 0.45);
+  padding: 1.25rem 1.25rem 1.5rem 3rem;
+}
+.recipe-card::before, .recipe-card::after {
+  content: "";
+  position: absolute;
+  top: -0.6rem;
+  width: 4.5rem;
+  height: 1.3rem;
+  background: rgb(244 201 206 / 0.75);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+}
+.recipe-card::before { left: 1.5rem; transform: rotate(-6deg); }
+.recipe-card::after { right: 1.5rem; transform: rotate(5deg); }
+
+/* Mini cards in the list tilt a little and straighten on hover. */
+.mini-card { transform: rotate(var(--tilt, 0deg)); transition: transform 250ms var(--spring), box-shadow 250ms; }
+.mini-card:hover, .mini-card:focus-visible { transform: rotate(0deg) translateY(-3px) scale(1.02); }
+
+@keyframes art-steam {
+  0%, 100% { transform: translateY(2px); opacity: 0.5; }
+  50% { transform: translateY(-3px); opacity: 0.95; }
+}
+.art-steam { animation: art-steam 3s ease-in-out infinite; }
