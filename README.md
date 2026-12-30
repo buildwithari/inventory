@@ -59,4 +59,4 @@ AI is optional: every feature works without it.
 2. Put it in `.env.local` as `ANTHROPIC_API_KEY=...`, and add it in Vercel under **Settings → Environment Variables**. Redeploy.
 3. The default model is `claude-opus-5-5` ($4 / $20 per million input / output tokens, checked 2026-12-30). Set `CLAUDE_TEXT_MODEL` to swap, e.g. `claude-haiku-5-5` ($0.10 / $0.50) for a much cheaper bill.
 
-**Gemini (images only):** dish pictures, from stage 5. Put the key in `GEMINI_API_KEY`.
+**Gemini (images only):** AI dish pictures. Create a key at aistudio.google.com (**Get API key**) and put it in `GEMINI_API_KEY`. The image model (`gemini-nano-banana-2.1`, about $0.03 a picture) has no free tier, so turn on billing for the key's Google Cloud project (AI Studio → **Billing**), and set a budget alert there. Settings has a daily picture cap, 20 by default.

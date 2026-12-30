@@ -3,8 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { generateJson } from "@/lib/ai/claude";
+import { dishPrompt, generateImage, imagesAvailable, imagesToday } from "@/lib/ai/gemini";
 import { requireUser } from "@/lib/auth";
-import { DISH_BUCKET } from "@/lib/images";
+import { AI_PICTURE_CREDIT, DISH_BUCKET } from "@/lib/images";
+import { getSettings } from "@/lib/settings";
 import { fetchStockPhoto, searchStockPhotos, type StockPhoto } from "@/lib/stock-photos";
 import type { CookLine } from "@/lib/food/cook";
 import { parseRecipeText } from "@/lib/food/parse-recipe";
@@ -183,4 +185,31 @@ export async function pickStockPhoto(recipeId: string, photoId: string): Promise
   const { error } = await supabase.storage.from(DISH_BUCKET).upload(path, photo.bytes, { contentType: photo.type });
   if (error) return { ok: false };
   return setRecipePhoto(recipeId, path, photo.credit);
+}
+
+// Make an AI picture of the dish, within the daily cap. Never makes a second one for a
+// recipe that already shows an AI picture.
+export async function makeDishPicture(recipeId: string): Promise<{ ok: boolean; message: string }> {
+  const { supabase, userId } = await requireUser();
+  if (!UUID.test(recipeId)) return { ok: false, message: "Something looks off. Please reload." };
+  if (!imagesAvailable()) return { ok: false, message: "AI pictures are off. Add a Gemini key to turn them on." };
+  const recipe = await getRecipe(supabase, recipeId);
+  if (!recipe) return { ok: false, message: "Recipe not found." };
+  if (recipe.image_credit === AI_PICTURE_CREDIT) return { ok: false, message: "This dish already has an AI picture." };
+
+  const [settings, made] = await Promise.all([getSettings(supabase, userId), imagesToday(supabase)]);
+  if (made >= settings.daily_image_cap) {
+    return { ok: false, message: `That's today's ${settings.daily_image_cap} AI pictures. Try again tomorrow, or raise the limit in Settings.` };
+  }
+
+  const prompt = dishPrompt(recipe.name, recipe.recipe_ingredients.filter((i) => !i.optional).map((i) => i.name), recipe.cuisine);
+  const image = await generateImage(supabase, "dish_image", prompt);
+  if (!image) return { ok: false, message: "Couldn't make a picture just now. Please try again later." };
+
+  const ext = image.type === "image/jpeg" ? "jpg" : image.type === "image/webp" ? "webp" : "png";
+  const path = `${userId}/${recipeId}-ai-${Date.now()}.${ext}`;
+  const { error } = await supabase.storage.from(DISH_BUCKET).upload(path, image.bytes, { contentType: image.type });
+  if (error) return { ok: false, message: "Made the picture but couldn't save it." };
+  const r = await setRecipePhoto(recipeId, path, AI_PICTURE_CREDIT);
+  return r.ok ? { ok: true, message: "Picture made." } : { ok: false, message: "Couldn't save the picture." };
 }
