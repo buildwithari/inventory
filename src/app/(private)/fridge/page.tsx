@@ -1,5 +1,6 @@
 import { PageTransition } from "@/components/page-transition";
 import Link from "next/link";
+import { EmptyFridge } from "@/components/food/empty-fridge";
 import { ItemRow } from "@/components/food/item-row";
 import { LOCATION_LABEL, LocationFilter } from "@/components/food/location-filter";
 import { SectionHeader } from "@/components/section-header";
@@ -33,11 +34,11 @@ export default async function FridgePage({ searchParams }: PageProps<"/fridge">)
           </div>
         </div>
 
-        {items.length === 0 && <p className="paper p-6 text-center">Nothing here yet. Add your first food to get started.</p>}
+        {items.length === 0 && <EmptyFridge />}
 
         {groups.map((loc) => {
           const list = shown.filter((i) => i.location === loc);
-          if (!list.length) return current ? <p key={loc}>Nothing in the {loc}.</p> : null;
+          if (!list.length) return current && items.length ? <p key={loc} className="py-6 text-center">Nothing in the {loc} yet. ✿</p> : null;
           return (
             <section key={loc}>
               {!current && <h2 className="border-b-2 border-sage pb-1 text-lg font-semibold">{LOCATION_LABEL[loc]}</h2>}
