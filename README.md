@@ -50,22 +50,13 @@ Vercel redeploys on every push to `main`, and makes a preview for every PR.
 - **iPhone (Safari):** open the app URL, sign in, tap **Share → Add to Home Screen**. Notifications on iPhone only work from the installed app (iOS 16.4 or newer).
 - **Mac:** in Chrome, use the install icon in the address bar. In Safari, use **File → Add to Dock**.
 
-## Gemini (AI features)
+## AI features
 
-AI is optional. Without a key, everything still works, and lists are read by a built-in parser.
+AI is optional: every feature works without it.
 
-1. Go to https://aistudio.google.com/apikey and click **Create API key**. Pick or create a Google Cloud project.
-2. Put it in `.env.local` as `GEMINI_API_KEY=...`, and add it in Vercel under **Settings → Environment Variables**. Redeploy.
-3. Text features use `gemini-3.8-flash` by default, which has a free tier. Change `GEMINI_TEXT_MODEL` to swap models.
+**Claude (text):** reads typed hauls and pasted recipes, and later suggests recipes.
+1. Create an API key in the Claude Console (console.anthropic.com → API keys).
+2. Put it in `.env.local` as `ANTHROPIC_API_KEY=...`, and add it in Vercel under **Settings → Environment Variables**. Redeploy.
+3. The default model is `claude-opus-5-5` ($4 / $20 per million input / output tokens, checked 2026-12-30). Set `CLAUDE_TEXT_MODEL` to swap, e.g. `claude-haiku-5-5` ($0.10 / $0.50) for a much cheaper bill.
 
-On the free tier, Google may use what you send to improve its products. Turn on billing for the project to stop that.
-
-### Budget alert
-
-An alert warns you about spending but does not stop it. The app adds its own daily image cap later.
-
-1. Open https://console.cloud.google.com/billing and pick the billing account linked to the key's project.
-2. Go to **Budgets & alerts → Create budget**. Scope it to that project.
-3. Set the amount to $100, and alerts at 50%, 90% and 100%. Make sure email alerts to billing admins are on.
-
-Settings in the app shows how many AI calls were made.
+**Gemini (images only):** dish pictures, from stage 5. Put the key in `GEMINI_API_KEY`.
