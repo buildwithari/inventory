@@ -1,0 +1,59 @@
+# Plan and data model
+
+Built from the app spec (kept outside this repo). Stages follow the spec's build order. Each stage ships as several small PRs, then pauses so it can be tried.
+
+## Stack
+
+- **Next.js 16 + TypeScript + Tailwind 4**, App Router, `src/` layout.
+- **Supabase** for Postgres, Google sign-in and private image storage.
+- **Vercel** for hosting and the evening cron job.
+- **Gemini API** (`@google/genai`) for text and images. Model names live in env vars.
+- **Web Push** with VAPID keys for notifications.
+- Weather: Open-Meteo (free, no key). Stock dish photos: Pexels or Unsplash (decide in stage 5).
+
+Simplest-option choices made so far:
+
+- `cacheComponents` is turned off. Every page is private and per-user, so static shells buy little and add Suspense rules everywhere.
+- Server Actions and Route Handlers talk to Supabase with the signed-in user's session. Row Level Security is the last line of defence.
+- The allowed email is checked in `src/proxy.ts` on every request, and again in server code. Non-matching users are signed out.
+
+## Data model (Postgres)
+
+Every table has `id uuid`, `user_id uuid default auth.uid()`, `created_at`, `updated_at`. RLS on every table: `user_id = auth.uid()`. Tables are added in the stage that first needs them.
+
+| Table | Key columns | Stage |
+| --- | --- | --- |
+| `settings` | one row per user: never_foods[], dislikes[], cuisines[], outfit_mode, city, reminder_time, reminder_enabled, daily_image_cap | 1 |
+| `food_items` | name, aliases[], measure (`count` or `level`), unit, location (fridge/freezer/shelf), min_qty, always_have | 2 |
+| `batches` | item_id, qty (numeric) or level (full/half/low), bought_on, use_by, opened_on | 2 |
+| `inventory_events` | item_id, batch_id, kind (bought/cooked/used/wasted/corrected), delta, group_id, undone_at | 2 |
+| `recipes` | name, image_path, cuisine, meal_types[], minutes, base_servings, steps[], needs_soaking, parent_id (for "my version"), is_ai_new | 3 |
+| `recipe_ingredients` | recipe_id, item name, item_id, qty_per_serving, unit, optional | 3 |
+| `cook_sessions` | recipe_id, servings, cooked_at, undone_at (links to events via group_id) | 3 |
+| `shopping_items` | name, item_id, qty, unit, source (auto/manual), checked, bought_qty | 4 |
+| `clothing_items` | kind, colour, seasons[], occasions[], tag (fem/masc/common), original_path, generated_path, status (review/approved), worn_count, last_worn | 6 |
+| `outfits` | item_ids[], favourite | 6 |
+| `wear_log` | worn_on, item_ids[] | 6 |
+| `ai_calls` | kind, model, is_image, created_at (for the settings counter and daily cap) | 5 |
+| `push_subscriptions` | endpoint, keys | 7 |
+
+### Sync and conflicts
+
+- Stock changes are written as relative deltas plus an event row, so two devices adding stock never overwrite each other.
+- Edits to fields (name, recipe text) use optimistic concurrency: update `where updated_at = <seen value>`, and show "changed on another device" if no row matched.
+- Undo reverses one event group.
+
+### Images
+
+Private Supabase Storage bucket. Images are resized in the browser before upload and served through short-lived signed URLs.
+
+## Theme
+
+- Fonts: Pacifico (script, titles only) and Lora (serif, everything else).
+- Contrast checked: olive on cream 6.5, cherry on cream 5.6, olive on blush 4.8. Olive or cream on rose and sage is under 3, so rose and sage are used only for decoration and gingham, never behind text.
+- Buttons are olive with cream text (6.5).
+
+## Auth
+
+- `src/proxy.ts` refreshes the Supabase session on every request, sends signed-out visitors to `/login` (401 for `/api/*`), and signs out any email that is not `ALLOWED_EMAIL`.
+- `requireUser()` in `src/lib/auth.ts` checks again in server code. All private pages sit in the `src/app/(private)` route group, whose layout calls it.
