@@ -126,3 +126,8 @@ Private Supabase Storage bucket. Images are resized in the browser before upload
 - Stock photos come from Openverse (free, openly licensed, no key; simplest free option). The server looks the chosen photo up again by id, downloads it (JPEG/PNG/WebP, under 5 MB) into the user's storage, and stores a credit line ("Photo: name, CC BY 2.0") shown on the image.
 - AI pictures use Gemini Nano Banana 2.1 (`gemini-nano-banana-2.1`, $0.0336 per 1K image, no free tier, checked 2026-12-30), 4:3 at 1K. Model in `GEMINI_IMAGE_MODEL`. The prompt names the dish and its main ingredients, home-cooked look, gingham cloth, no text.
 - The daily cap (Settings, default 20) counts successful pictures in the last 24 hours (rolling, the simplest reading of "daily"). A recipe already showing an AI picture can't make another (the spec's "don't regenerate").
+
+## AI recipe ideas (stage 5)
+
+- `src/lib/food/ideas.ts`: Claude gets the in-stock list (with "use soon" marks), the chosen cuisines, never foods, dislikes and existing dish names, and returns 6 dishes as structured JSON. Code then drops any idea with a never food (in its name or any ingredient), a dislike in its name, a repeat of a saved dish, or a broken shape.
+- Ideas are stored as recipes with `is_new = true`, kept out of the recipe list, swipe suggestions and shopping rules. Cooking one (`cook_recipe` sets `is_new = false`) saves it to the recipes automatically. Asking for new ideas replaces the uncooked ones.
