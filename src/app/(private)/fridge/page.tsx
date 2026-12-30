@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ItemRow } from "@/components/food/item-row";
 import { LOCATION_LABEL, LocationFilter } from "@/components/food/location-filter";
 import { SectionHeader } from "@/components/section-header";
@@ -23,7 +24,10 @@ export default async function FridgePage({ searchParams }: PageProps<"/fridge">)
     <>
       <SectionHeader title="Fridge" pattern="green" />
       <main className="mx-auto w-full max-w-3xl flex-1 space-y-4 p-4">
-        <LocationFilter current={current} counts={counts} />
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <LocationFilter current={current} counts={counts} />
+          <Link href="/fridge/new" className="btn">+ Add food</Link>
+        </div>
 
         {items.length === 0 && <p className="paper p-6 text-center">Nothing here yet. Add your first food to get started.</p>}
 
