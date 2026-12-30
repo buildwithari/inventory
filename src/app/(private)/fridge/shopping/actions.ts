@@ -108,3 +108,27 @@ export async function undoFinish(group: string | null, removed: RemovedRow[]): P
   if (rows.length) await supabase.from("shopping_items").upsert(rows, { onConflict: "user_id,auto_key", ignoreDuplicates: true });
   revalidatePath("/fridge", "layout");
 }
+
+// "Add to shopping list" from a dish card: missing ingredients, skipping ones already listed.
+export async function addMissingToShopping(names: string[], dish: string): Promise<{ ok: boolean; added: number }> {
+  const { supabase } = await requireUser();
+  const wanted = (Array.isArray(names) ? names : []).map((n) => String(n).trim().slice(0, 80)).filter(Boolean).slice(0, 40);
+  if (!wanted.length) return { ok: true, added: 0 };
+  const [items, { data: existing }] = await Promise.all([
+    listItems(supabase),
+    supabase.from("shopping_items").select("name").eq("dismissed", false),
+  ]);
+  const listed = (existing ?? []).map((r) => ({ name: String(r.name), aliases: [] as string[] }));
+  const rows = wanted
+    .filter((n) => !findItem(listed, n))
+    .map((n) => {
+      const item = findItem(items, n);
+      return { name: item?.name ?? n, item_id: item?.id ?? null, unit: item?.unit ?? null, reason: `for ${String(dish).slice(0, 80)}` };
+    });
+  if (rows.length) {
+    const { error } = await supabase.from("shopping_items").insert(rows);
+    if (error) return { ok: false, added: 0 };
+  }
+  revalidatePath("/fridge/shopping");
+  return { ok: true, added: rows.length };
+}

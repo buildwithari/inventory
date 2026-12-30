@@ -33,6 +33,7 @@ export default async function FridgePage({ searchParams }: PageProps<"/fridge">)
           <div className="flex gap-2">
             <Link href="/fridge/haul" transitionTypes={["nav-forward"]} className="btn">+ Add to inventory</Link>
             <Link href="/fridge/new" transitionTypes={["nav-forward"]} className="btn btn-outline">One item</Link>
+            {items.length > 0 && <Link href="/fridge/suggest" transitionTypes={["nav-forward"]} className="btn btn-outline">What to cook?</Link>}
           </div>
         </div>
 
